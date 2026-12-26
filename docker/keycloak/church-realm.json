@@ -1,0 +1,51 @@
+{
+  "realm": "church-manager",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN_GENERAL" },
+      { "name": "PASTORAL_COUPLE" },
+      { "name": "CITY_SECRETARY" },
+      { "name": "ASSEMBLY_LEADER" },
+      { "name": "TREASURER" },
+      { "name": "MINISTRY_LEADER" },
+      { "name": "EVENT_COORDINATOR" },
+      { "name": "MEMBER" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "church-web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"]
+    },
+    {
+      "clientId": "church-bff",
+      "enabled": true,
+      "bearerOnly": true
+    }
+  ],
+  "users": [
+    {
+      "username": "pasteur@church.local",
+      "email": "pasteur@church.local",
+      "firstName": "David",
+      "lastName": "Moreau",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "pasteur",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["PASTORAL_COUPLE"]
+    }
+  ]
+}
+
