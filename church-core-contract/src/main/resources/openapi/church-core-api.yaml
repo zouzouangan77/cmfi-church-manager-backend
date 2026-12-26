@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: Church Core API
+  version: 1.0.0
+paths:
+  /api/v1/assemblies:
+    get:
+      summary: Lister les assemblées de maison
+      operationId: listAssemblies
+      responses:
+        '200':
+          description: Liste des assemblées
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HouseAssemblyDto'
+  /api/v1/members:
+    get:
+      summary: Lister les membres
+      operationId: listMembers
+      responses:
+        '200':
+          description: Liste des membres
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MemberDto'
+  /api/v1/members/{memberId}/discipleship/handover:
+    post:
+      summary: Effectuer une passation de disciple
+      operationId: handoverDisciple
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscipleshipHandoverRequest'
+      responses:
+        '204':
+          description: Passation enregistrée
+components:
+  schemas:
+    HouseAssemblyDto:
+      type: object
+      required: [id, cityId, name, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cityId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        neighborhood:
+          type: string
+        status:
+          type: string
+    MemberDto:
+      type: object
+      required: [id, firstName, lastName, currentAssemblyId, ecclesiasticalStatus]
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        currentAssemblyId:
+          type: string
+          format: uuid
+        currentDisciplerId:
+          type: string
+          format: uuid
+        ecclesiasticalStatus:
+          type: string
+    DiscipleshipHandoverRequest:
+      type: object
+      required: [newDisciplerId]
+      properties:
+        newDisciplerId:
+          type: string
+          format: uuid
+        reason:
+          type: string

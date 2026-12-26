@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info:
+  title: Church Reporting API
+  version: 1.0.0
+paths:
+  /api/v1/reports:
+    get:
+      summary: Lister les bilans et rapports générés
+      operationId: listReports
+      responses:
+        '200':
+          description: Liste des rapports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GeneratedReportDto'
+components:
+  schemas:
+    GeneratedReportDto:
+      type: object
+      required: [id, reportType, scopeType, scopeId, periodStart, periodEnd]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reportType:
+          type: string
+        scopeType:
+          type: string
+        scopeId:
+          type: string
+          format: uuid
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date

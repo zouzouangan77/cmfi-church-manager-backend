@@ -1,0 +1,43 @@
+openapi: 3.0.3
+info:
+  title: Church Finance API
+  version: 1.0.0
+paths:
+  /api/v1/finance/transactions:
+    get:
+      summary: Lister les opérations financières
+      operationId: listTransactions
+      responses:
+        '200':
+          description: Liste des opérations financières
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinancialTransactionDto'
+components:
+  schemas:
+    FinancialTransactionDto:
+      type: object
+      required: [id, scopeType, scopeId, transactionType, amount, currency, transactionDate]
+      properties:
+        id:
+          type: string
+          format: uuid
+        scopeType:
+          type: string
+        scopeId:
+          type: string
+          format: uuid
+        transactionType:
+          type: string
+          enum: [INCOME, EXPENSE]
+        amount:
+          type: number
+          format: double
+        currency:
+          type: string
+        transactionDate:
+          type: string
+          format: date

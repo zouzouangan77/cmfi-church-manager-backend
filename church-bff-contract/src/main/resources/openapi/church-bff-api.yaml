@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Church Manager BFF API
+  version: 1.0.0
+paths:
+  /api/v1/dashboard/summary:
+    get:
+      summary: Résumé agrégé du tableau de bord (Web & Mobile)
+      operationId: getDashboardSummary
+      responses:
+        '200':
+          description: Indicateurs clés agrégés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummaryDto'
+components:
+  schemas:
+    DashboardSummaryDto:
+      type: object
+      required: [activeMembersCount, pendingReportsCount, activePrayerRequestsCount, averageAttendanceRate]
+      properties:
+        activeMembersCount:
+          type: integer
+        pendingReportsCount:
+          type: integer
+        activePrayerRequestsCount:
+          type: integer
+        averageAttendanceRate:
+          type: number
+          format: double

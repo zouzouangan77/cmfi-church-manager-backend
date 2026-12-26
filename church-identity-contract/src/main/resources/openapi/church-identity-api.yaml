@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Church Identity API
+  version: 1.0.0
+paths:
+  /api/v1/roles:
+    get:
+      summary: Lister les rôles disponibles
+      operationId: listRoles
+      responses:
+        '200':
+          description: Liste des rôles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleDto'
+components:
+  schemas:
+    RoleDto:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
