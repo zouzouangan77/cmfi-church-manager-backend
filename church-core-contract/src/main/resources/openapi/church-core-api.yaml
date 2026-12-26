@@ -206,6 +206,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MemberAssignmentDto'
+  /api/v1/activities:
+    get:
+      summary: Lister les réunions et activités
+      operationId: listActivities
+      responses:
+        '200':
+          description: Liste des activités
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ActivityDto'
+    post:
+      summary: Créer une réunion / activité
+      operationId: createActivity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateActivityRequest'
+      responses:
+        '201':
+          description: Activité créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityDto'
+  /api/v1/activities/{id}/report/submit:
+    post:
+      summary: Transmettre le rapport d'activité
+      operationId: submitActivityReport
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Rapport transmis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityDto'
+  /api/v1/activities/{id}/report/validate:
+    post:
+      summary: Valider le rapport d'activité
+      operationId: validateActivityReport
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Rapport validé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityDto'
   /api/v1/members/{memberId}/discipleship/handover:
     post:
       summary: Effectuer une passation de disciple
@@ -478,3 +543,62 @@ components:
         endDate:
           type: string
           format: date
+    ActivityDto:
+      type: object
+      required: [id, title, activityType, cityId, activityDate, startTime, hasBreakingOfBread]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        activityType:
+          type: string
+        organizingAssemblyId:
+          type: string
+          format: uuid
+        cityId:
+          type: string
+          format: uuid
+        activityDate:
+          type: string
+          format: date
+        startTime:
+          type: string
+        location:
+          type: string
+        speakerName:
+          type: string
+        theme:
+          type: string
+        hasBreakingOfBread:
+          type: boolean
+        reportStatus:
+          type: string
+    CreateActivityRequest:
+      type: object
+      required: [title, activityType, cityId, activityDate, startTime]
+      properties:
+        title:
+          type: string
+        activityType:
+          type: string
+        organizingAssemblyId:
+          type: string
+          format: uuid
+        cityId:
+          type: string
+          format: uuid
+        activityDate:
+          type: string
+          format: date
+        startTime:
+          type: string
+        location:
+          type: string
+        speakerName:
+          type: string
+        theme:
+          type: string
+        hasBreakingOfBread:
+          type: boolean

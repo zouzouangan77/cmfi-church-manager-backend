@@ -23,6 +23,8 @@ public class BffMemberResource {
 
     @GET public List<MemberDto> listMembers() { return coreClient.listMembers(); }
     @POST public MemberDto createMember(CreateMemberRequest req) { return coreClient.createMember(req); }
+    @PUT @Path("/{id}") public MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest req) { return coreClient.updateMember(id, req); }
+    @DELETE @Path("/{id}") public void deleteMember(@PathParam("id") UUID id) { coreClient.deleteMember(id); }
 
     @POST
     @Path("/{memberId}/discipleship/handover")

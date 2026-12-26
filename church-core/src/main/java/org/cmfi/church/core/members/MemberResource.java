@@ -3,9 +3,11 @@ package org.cmfi.church.core.members;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -59,6 +61,36 @@ public class MemberResource {
         }
 
         return Response.status(Response.Status.CREATED).entity(toDto(entity)).build();
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Transactional
+    public MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest request) {
+        MemberEntity entity = MemberEntity.findById(id);
+        if (entity == null) {
+            throw new NotFoundException("Member not found");
+        }
+        entity.firstName = request.getFirstName();
+        entity.lastName = request.getLastName();
+        entity.phone = request.getPhone();
+        entity.address = request.getAddress();
+        entity.currentAssemblyId = request.getCurrentAssemblyId();
+        entity.currentDisciplerId = request.getCurrentDisciplerId();
+        if (request.getEcclesiasticalStatus() != null) {
+            entity.ecclesiasticalStatus = request.getEcclesiasticalStatus();
+        }
+        return toDto(entity);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Transactional
+    public void deleteMember(@PathParam("id") UUID id) {
+        MemberDiscipleshipHistoryEntity.delete("discipleId = ?1 or disciplerId = ?1", id);
+        if (!MemberEntity.deleteById(id)) {
+            throw new NotFoundException("Member not found");
+        }
     }
 
     @POST

@@ -41,6 +41,8 @@ public interface ChurchCoreClient {
     // Members & Discipleship
     @GET @Path("/api/v1/members") List<MemberDto> listMembers();
     @POST @Path("/api/v1/members") MemberDto createMember(CreateMemberRequest request);
+    @PUT @Path("/api/v1/members/{id}") MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest request);
+    @DELETE @Path("/api/v1/members/{id}") void deleteMember(@PathParam("id") UUID id);
     @POST @Path("/api/v1/members/{memberId}/discipleship/handover") void handoverDisciple(@PathParam("memberId") UUID memberId, DiscipleshipHandoverRequest request);
 
     // Ministries
@@ -55,4 +57,10 @@ public interface ChurchCoreClient {
     @POST @Path("/api/v1/assignments") MemberAssignmentDto createAssignment(CreateMemberAssignmentRequest request);
     @POST @Path("/api/v1/assignments/{id}/approve") MemberAssignmentDto approveAssignment(@PathParam("id") UUID id);
     @DELETE @Path("/api/v1/assignments/{id}") void deleteAssignment(@PathParam("id") UUID id);
+
+    // Activities & Reports
+    @GET @Path("/api/v1/activities") List<ActivityDto> listActivities();
+    @POST @Path("/api/v1/activities") ActivityDto createActivity(CreateActivityRequest request);
+    @POST @Path("/api/v1/activities/{id}/report/submit") ActivityDto submitActivityReport(@PathParam("id") UUID id);
+    @POST @Path("/api/v1/activities/{id}/report/validate") ActivityDto validateActivityReport(@PathParam("id") UUID id);
 }
