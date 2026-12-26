@@ -4,6 +4,7 @@
   "roles": {
     "realm": [
       { "name": "ADMIN_GENERAL" },
+      { "name": "COUNTRY_MISSIONARY" },
       { "name": "PASTORAL_COUPLE" },
       { "name": "CITY_SECRETARY" },
       { "name": "ASSEMBLY_LEADER" },

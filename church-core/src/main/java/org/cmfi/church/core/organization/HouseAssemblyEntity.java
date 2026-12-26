@@ -19,6 +19,9 @@ public class HouseAssemblyEntity extends PanacheEntityBase {
     @Column(name = "city_id", nullable = false)
     public UUID cityId;
 
+    @Column(name = "pastoral_leadership_id")
+    public UUID pastoralLeadershipId;
+
     @Column(nullable = false, length = 150)
     public String name;
 
