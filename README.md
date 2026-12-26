@@ -25,12 +25,15 @@ Tout le trafic frontend (Angular Web & Flutter Mobile) passe exclusivement par *
 
 ---
 
-## Démarrage rapide en local
+## Démarrage rapide
 
-### 1. Lancer l'infrastructure (PostgreSQL, Keycloak, MinIO)
-```powershell
-docker compose up -d
+```bash
+./mvnw clean package -DskipTests
+docker compose up -d --build
+curl http://localhost:8080/q/health
 ```
+
+### Services d'infrastructure inclus
 
 | Outil | URL / Port | Identifiants (dev) |
 | :--- | :--- | :--- |
@@ -38,12 +41,7 @@ docker compose up -d
 | **Keycloak** | `http://localhost:8180` | `admin` / `admin` |
 | **MinIO (S3)** | `http://localhost:9001` | `minioadmin` / `minioadmin` |
 
-### 2. Compiler et générer les contrats OpenAPI
-```powershell
-.\mvnw.cmd compile
-```
-
-### 3. Lancer un service en mode développement
+### Mode développement (service par service)
 ```powershell
 .\mvnw.cmd -pl church-core quarkus:dev
 ```
