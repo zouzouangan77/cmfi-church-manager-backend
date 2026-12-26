@@ -1,0 +1,58 @@
+package org.cmfi.church.bff.client;
+
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import org.cmfi.church.core.contract.model.*;
+import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
+
+import java.util.List;
+import java.util.UUID;
+
+@RegisterRestClient(configKey = "church-core")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public interface ChurchCoreClient {
+
+    // Organizations
+    @GET @Path("/api/v1/organizations") List<OrganizationDto> listOrganizations();
+    @GET @Path("/api/v1/organizations/{id}") OrganizationDto getOrganization(@PathParam("id") UUID id);
+    @POST @Path("/api/v1/organizations") OrganizationDto createOrganization(CreateOrganizationRequest request);
+    @PUT @Path("/api/v1/organizations/{id}") OrganizationDto updateOrganization(@PathParam("id") UUID id, CreateOrganizationRequest request);
+    @DELETE @Path("/api/v1/organizations/{id}") void deleteOrganization(@PathParam("id") UUID id);
+
+    // Cities
+    @GET @Path("/api/v1/cities") List<CityDto> listCities();
+    @GET @Path("/api/v1/cities/{id}") CityDto getCity(@PathParam("id") UUID id);
+    @POST @Path("/api/v1/cities") CityDto createCity(CreateCityRequest request);
+    @PUT @Path("/api/v1/cities/{id}") CityDto updateCity(@PathParam("id") UUID id, CreateCityRequest request);
+    @DELETE @Path("/api/v1/cities/{id}") void deleteCity(@PathParam("id") UUID id);
+
+    // Pastoral Leaderships
+    @GET @Path("/api/v1/pastoral-leaderships") List<PastoralLeadershipDto> listPastoralLeaderships();
+    @GET @Path("/api/v1/pastoral-leaderships/{id}") PastoralLeadershipDto getPastoralLeadership(@PathParam("id") UUID id);
+    @POST @Path("/api/v1/pastoral-leaderships") PastoralLeadershipDto createPastoralLeadership(CreatePastoralLeadershipRequest request);
+    @PUT @Path("/api/v1/pastoral-leaderships/{id}") PastoralLeadershipDto updatePastoralLeadership(@PathParam("id") UUID id, CreatePastoralLeadershipRequest request);
+    @DELETE @Path("/api/v1/pastoral-leaderships/{id}") void deletePastoralLeadership(@PathParam("id") UUID id);
+
+    // House Assemblies
+    @GET @Path("/api/v1/assemblies") List<HouseAssemblyDto> listAssemblies();
+    @POST @Path("/api/v1/assemblies") HouseAssemblyDto createAssembly(CreateHouseAssemblyRequest request);
+
+    // Members & Discipleship
+    @GET @Path("/api/v1/members") List<MemberDto> listMembers();
+    @POST @Path("/api/v1/members") MemberDto createMember(CreateMemberRequest request);
+    @POST @Path("/api/v1/members/{memberId}/discipleship/handover") void handoverDisciple(@PathParam("memberId") UUID memberId, DiscipleshipHandoverRequest request);
+
+    // Ministries
+    @GET @Path("/api/v1/ministries") List<MinistryDto> listMinistries();
+    @GET @Path("/api/v1/ministries/{id}") MinistryDto getMinistry(@PathParam("id") UUID id);
+    @POST @Path("/api/v1/ministries") MinistryDto createMinistry(CreateMinistryRequest request);
+    @PUT @Path("/api/v1/ministries/{id}") MinistryDto updateMinistry(@PathParam("id") UUID id, CreateMinistryRequest request);
+    @DELETE @Path("/api/v1/ministries/{id}") void deleteMinistry(@PathParam("id") UUID id);
+
+    // Assignments
+    @GET @Path("/api/v1/assignments") List<MemberAssignmentDto> listAssignments();
+    @POST @Path("/api/v1/assignments") MemberAssignmentDto createAssignment(CreateMemberAssignmentRequest request);
+    @POST @Path("/api/v1/assignments/{id}/approve") MemberAssignmentDto approveAssignment(@PathParam("id") UUID id);
+    @DELETE @Path("/api/v1/assignments/{id}") void deleteAssignment(@PathParam("id") UUID id);
+}
