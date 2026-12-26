@@ -63,4 +63,10 @@ public interface ChurchCoreClient {
     @POST @Path("/api/v1/activities") ActivityDto createActivity(CreateActivityRequest request);
     @POST @Path("/api/v1/activities/{id}/report/submit") ActivityDto submitActivityReport(@PathParam("id") UUID id);
     @POST @Path("/api/v1/activities/{id}/report/validate") ActivityDto validateActivityReport(@PathParam("id") UUID id);
+
+    // Absence Alerts & Pastoral Visits
+    @GET @Path("/api/v1/absence-alerts") List<Object> listAbsenceAlerts(@QueryParam("memberId") UUID memberId);
+    @POST @Path("/api/v1/absence-alerts/{id}/resolve") Object resolveAbsenceAlert(@PathParam("id") UUID id);
+    @GET @Path("/api/v1/pastoral-visits") List<Object> listPastoralVisits(@QueryParam("memberId") UUID memberId);
+    @POST @Path("/api/v1/pastoral-visits") Object createPastoralVisit(Object request);
 }
