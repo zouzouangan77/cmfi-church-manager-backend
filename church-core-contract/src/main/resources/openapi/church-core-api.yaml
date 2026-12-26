@@ -3,6 +3,93 @@ info:
   title: Church Core API
   version: 1.0.0
 paths:
+  /api/v1/organizations:
+    get:
+      summary: Lister les organisations
+      operationId: listOrganizations
+      responses:
+        '200':
+          description: Liste des organisations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganizationDto'
+    post:
+      summary: Créer une organisation
+      operationId: createOrganization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrganizationRequest'
+      responses:
+        '201':
+          description: Organisation créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationDto'
+  /api/v1/cities:
+    get:
+      summary: Lister les villes
+      operationId: listCities
+      responses:
+        '200':
+          description: Liste des villes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CityDto'
+    post:
+      summary: Créer une ville
+      operationId: createCity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCityRequest'
+      responses:
+        '201':
+          description: Ville créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CityDto'
+  /api/v1/pastoral-leaderships:
+    get:
+      summary: Lister les couples pastoraux
+      operationId: listPastoralLeaderships
+      responses:
+        '200':
+          description: Liste des affectations pastorales
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PastoralLeadershipDto'
+    post:
+      summary: Affecter un pasteur à une ville
+      operationId: createPastoralLeadership
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePastoralLeadershipRequest'
+      responses:
+        '201':
+          description: Affectation créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PastoralLeadershipDto'
   /api/v1/assemblies:
     get:
       summary: Lister les assemblées de maison
@@ -16,6 +103,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/HouseAssemblyDto'
+    post:
+      summary: Créer une assemblée de maison
+      operationId: createAssembly
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHouseAssemblyRequest'
+      responses:
+        '201':
+          description: Assemblée créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseAssemblyDto'
   /api/v1/members:
     get:
       summary: Lister les membres
@@ -29,6 +132,80 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/MemberDto'
+    post:
+      summary: Créer un membre
+      operationId: createMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMemberRequest'
+      responses:
+        '201':
+          description: Membre créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberDto'
+  /api/v1/ministries:
+    get:
+      summary: Lister les ministères / commissions
+      operationId: listMinistries
+      responses:
+        '200':
+          description: Liste des ministères
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MinistryDto'
+    post:
+      summary: Créer un ministère / commission
+      operationId: createMinistry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMinistryRequest'
+      responses:
+        '201':
+          description: Ministère créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MinistryDto'
+  /api/v1/assignments:
+    get:
+      summary: Lister les affectations (fonctions/ministères)
+      operationId: listAssignments
+      responses:
+        '200':
+          description: Liste des affectations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MemberAssignmentDto'
+    post:
+      summary: Créer une affectation (statut PENDING)
+      operationId: createAssignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMemberAssignmentRequest'
+      responses:
+        '201':
+          description: Affectation créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberAssignmentDto'
   /api/v1/members/{memberId}/discipleship/handover:
     post:
       summary: Effectuer une passation de disciple
@@ -51,6 +228,89 @@ paths:
           description: Passation enregistrée
 components:
   schemas:
+    OrganizationDto:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    CreateOrganizationRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    CityDto:
+      type: object
+      required: [id, organizationId, name, country, isPilot]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        country:
+          type: string
+        isPilot:
+          type: boolean
+    CreateCityRequest:
+      type: object
+      required: [organizationId, name, country]
+      properties:
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        country:
+          type: string
+        isPilot:
+          type: boolean
+    PastoralLeadershipDto:
+      type: object
+      required: [id, cityId, userId, roleLabel, startDate]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cityId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        roleLabel:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+    CreatePastoralLeadershipRequest:
+      type: object
+      required: [cityId, userId, roleLabel, startDate]
+      properties:
+        cityId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        roleLabel:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
     HouseAssemblyDto:
       type: object
       required: [id, cityId, name, status]
@@ -64,6 +324,12 @@ components:
         name:
           type: string
         neighborhood:
+          type: string
+        meetingPlace:
+          type: string
+        usualDay:
+          type: string
+        usualTime:
           type: string
         status:
           type: string
@@ -95,3 +361,120 @@ components:
           format: uuid
         reason:
           type: string
+    CreateHouseAssemblyRequest:
+      type: object
+      required: [cityId, name]
+      properties:
+        cityId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        neighborhood:
+          type: string
+        meetingPlace:
+          type: string
+        usualDay:
+          type: string
+        usualTime:
+          type: string
+    CreateMemberRequest:
+      type: object
+      required: [firstName, lastName, currentAssemblyId]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        currentAssemblyId:
+          type: string
+          format: uuid
+        currentDisciplerId:
+          type: string
+          format: uuid
+        ecclesiasticalStatus:
+          type: string
+    MinistryDto:
+      type: object
+      required: [id, organizationId, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+    CreateMinistryRequest:
+      type: object
+      required: [organizationId, name]
+      properties:
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+    MemberAssignmentDto:
+      type: object
+      required: [id, memberId, functionCategory, functionName, scopeType, scopeId, startDate, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        ministryId:
+          type: string
+          format: uuid
+        functionCategory:
+          type: string
+        functionName:
+          type: string
+        scopeType:
+          type: string
+        scopeId:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        status:
+          type: string
+    CreateMemberAssignmentRequest:
+      type: object
+      required: [memberId, functionCategory, functionName, scopeType, scopeId, startDate]
+      properties:
+        memberId:
+          type: string
+          format: uuid
+        ministryId:
+          type: string
+          format: uuid
+        functionCategory:
+          type: string
+        functionName:
+          type: string
+        scopeType:
+          type: string
+        scopeId:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date

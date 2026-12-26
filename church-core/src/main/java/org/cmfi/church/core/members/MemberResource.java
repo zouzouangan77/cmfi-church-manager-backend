@@ -1,0 +1,116 @@
+package org.cmfi.church.core.members;
+
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import org.cmfi.church.core.contract.model.CreateMemberRequest;
+import org.cmfi.church.core.contract.model.DiscipleshipHandoverRequest;
+import org.cmfi.church.core.contract.model.MemberDto;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+@Path("/api/v1/members")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class MemberResource {
+
+    @GET
+    public List<MemberDto> listMembers() {
+        return MemberEntity.<MemberEntity>listAll()
+                .stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @POST
+    @Transactional
+    public Response createMember(CreateMemberRequest request) {
+        MemberEntity entity = new MemberEntity();
+        entity.id = UUID.randomUUID();
+        entity.firstName = request.getFirstName();
+        entity.lastName = request.getLastName();
+        entity.phone = request.getPhone();
+        entity.address = request.getAddress();
+        entity.currentAssemblyId = request.getCurrentAssemblyId();
+        entity.currentDisciplerId = request.getCurrentDisciplerId();
+        if (request.getEcclesiasticalStatus() != null) {
+            entity.ecclesiasticalStatus = request.getEcclesiasticalStatus();
+        }
+        entity.persist();
+
+        if (entity.currentDisciplerId != null) {
+            MemberDiscipleshipHistoryEntity history = new MemberDiscipleshipHistoryEntity();
+            history.id = UUID.randomUUID();
+            history.discipleId = entity.id;
+            history.disciplerId = entity.currentDisciplerId;
+            history.startDate = LocalDate.now();
+            history.status = "ACTIVE";
+            history.persist();
+        }
+
+        return Response.status(Response.Status.CREATED).entity(toDto(entity)).build();
+    }
+
+    @POST
+    @Path("/{memberId}/discipleship/handover")
+    @Transactional
+    public void handoverDisciple(
+            @PathParam("memberId") UUID memberId,
+            DiscipleshipHandoverRequest request) {
+        if (request == null || request.getNewDisciplerId() == null) {
+            throw new BadRequestException("newDisciplerId is required");
+        }
+        if (memberId.equals(request.getNewDisciplerId())) {
+            throw new BadRequestException("A member cannot be their own discipler");
+        }
+
+        MemberEntity disciple = MemberEntity.findById(memberId);
+        if (disciple == null) {
+            throw new NotFoundException("Disciple not found");
+        }
+        if (MemberEntity.findById(request.getNewDisciplerId()) == null) {
+            throw new NotFoundException("New discipler not found");
+        }
+
+        LocalDate today = LocalDate.now();
+        MemberDiscipleshipHistoryEntity active = MemberDiscipleshipHistoryEntity
+                .find("discipleId = ?1 and status = 'ACTIVE'", memberId)
+                .firstResult();
+        if (active != null) {
+            active.status = "HANDED_OVER";
+            active.endDate = today;
+            active.handoverReason = request.getReason();
+        }
+
+        disciple.currentDisciplerId = request.getNewDisciplerId();
+
+        MemberDiscipleshipHistoryEntity next = new MemberDiscipleshipHistoryEntity();
+        next.id = UUID.randomUUID();
+        next.discipleId = memberId;
+        next.disciplerId = request.getNewDisciplerId();
+        next.startDate = today;
+        next.status = "ACTIVE";
+        next.persist();
+    }
+
+    private MemberDto toDto(MemberEntity entity) {
+        MemberDto dto = new MemberDto();
+        dto.setId(entity.id);
+        dto.setFirstName(entity.firstName);
+        dto.setLastName(entity.lastName);
+        dto.setCurrentAssemblyId(entity.currentAssemblyId);
+        dto.setCurrentDisciplerId(entity.currentDisciplerId);
+        dto.setEcclesiasticalStatus(entity.ecclesiasticalStatus);
+        return dto;
+    }
+}
