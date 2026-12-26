@@ -87,4 +87,11 @@ public interface ChurchCoreClient {
     @POST @Path("/api/v1/events") Object createEvent(Object request);
     @GET @Path("/api/v1/events/{eventId}/teams") List<Object> listEventTeams(@PathParam("eventId") UUID eventId);
     @POST @Path("/api/v1/events/{eventId}/teams") Object createEventTeam(@PathParam("eventId") UUID eventId, Object request);
+
+    // Evangelism
+    @GET @Path("/api/v1/evangelism/actions") List<Object> listEvangelismActions();
+    @POST @Path("/api/v1/evangelism/actions") Object createEvangelismAction(Object request);
+    @GET @Path("/api/v1/evangelism/contacts") List<Object> listEvangelismContacts();
+    @POST @Path("/api/v1/evangelism/contacts") Object createEvangelismContact(Object request);
+    @POST @Path("/api/v1/evangelism/contacts/{id}/status") Object updateEvangelismStatus(@PathParam("id") UUID id, Object body);
 }
