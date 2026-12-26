@@ -81,4 +81,10 @@ public interface ChurchCoreClient {
     @POST @Path("/api/v1/thanksgivings") Object createThanksgiving(Object request);
     @GET @Path("/api/v1/prayer-slots") List<Object> listPrayerSlots();
     @POST @Path("/api/v1/prayer-slots") Object createPrayerSlot(Object request);
+
+    // Events
+    @GET @Path("/api/v1/events") List<Object> listEvents();
+    @POST @Path("/api/v1/events") Object createEvent(Object request);
+    @GET @Path("/api/v1/events/{eventId}/teams") List<Object> listEventTeams(@PathParam("eventId") UUID eventId);
+    @POST @Path("/api/v1/events/{eventId}/teams") Object createEventTeam(@PathParam("eventId") UUID eventId, Object request);
 }
