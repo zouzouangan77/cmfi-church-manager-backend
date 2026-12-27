@@ -20,7 +20,7 @@ public class BffActivityResource {
     @RestClient
     ChurchCoreClient coreClient;
 
-    @GET public List<ActivityDto> listActivities() { return coreClient.listActivities(); }
+    @GET public List<ActivityDto> listActivities(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) { return coreClient.listActivities(pastoralLeadershipId); }
     @POST public ActivityDto createActivity(CreateActivityRequest req) { return coreClient.createActivity(req); }
     @POST @Path("/{id}/report/submit") public ActivityDto submitReport(@PathParam("id") UUID id) { return coreClient.submitActivityReport(id); }
     @POST @Path("/{id}/report/validate") public ActivityDto validateReport(@PathParam("id") UUID id) { return coreClient.validateActivityReport(id); }

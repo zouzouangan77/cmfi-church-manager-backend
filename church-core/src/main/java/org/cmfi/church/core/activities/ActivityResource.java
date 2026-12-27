@@ -20,8 +20,17 @@ public class ActivityResource {
     private static final UUID SYSTEM_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     @GET
-    public List<ActivityDto> listActivities() {
-        return ActivityEntity.<ActivityEntity>listAll().stream().map(this::toDto).toList();
+    public List<ActivityDto> listActivities(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
+        List<ActivityEntity> list;
+        if (pastoralLeadershipId != null) {
+            List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity
+                    .<org.cmfi.church.core.organization.HouseAssemblyEntity>list("pastoralLeadershipId", pastoralLeadershipId)
+                    .stream().map(a -> a.id).toList();
+            list = assemblyIds.isEmpty() ? List.of() : ActivityEntity.list("organizingAssemblyId in ?1", assemblyIds);
+        } else {
+            list = ActivityEntity.listAll();
+        }
+        return list.stream().map(this::toDto).toList();
     }
 
     @POST

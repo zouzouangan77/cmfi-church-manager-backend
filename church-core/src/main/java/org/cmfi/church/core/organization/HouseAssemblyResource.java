@@ -21,11 +21,11 @@ import java.util.UUID;
 public class HouseAssemblyResource {
 
     @GET
-    public List<HouseAssemblyDto> listAssemblies() {
-        return HouseAssemblyEntity.<HouseAssemblyEntity>listAll()
-                .stream()
-                .map(this::toDto)
-                .toList();
+    public List<HouseAssemblyDto> listAssemblies(@jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
+        List<HouseAssemblyEntity> list = pastoralLeadershipId != null
+                ? HouseAssemblyEntity.list("pastoralLeadershipId", pastoralLeadershipId)
+                : HouseAssemblyEntity.listAll();
+        return list.stream().map(this::toDto).toList();
     }
 
     @POST

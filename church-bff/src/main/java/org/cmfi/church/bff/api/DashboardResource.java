@@ -20,7 +20,7 @@ public class DashboardResource {
     @GET
     @Path("/summary")
     public DashboardSummaryDto getSummary() {
-        int membersCount = coreClient.listMembers().size();
+        int membersCount = coreClient.listMembers(null).size();
         DashboardSummaryDto dto = new DashboardSummaryDto();
         dto.setActiveMembersCount(membersCount);
         dto.setPendingReportsCount(0);

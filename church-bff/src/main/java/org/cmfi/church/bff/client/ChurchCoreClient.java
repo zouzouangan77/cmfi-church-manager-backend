@@ -35,11 +35,11 @@ public interface ChurchCoreClient {
     @DELETE @Path("/api/v1/pastoral-leaderships/{id}") void deletePastoralLeadership(@PathParam("id") UUID id);
 
     // House Assemblies
-    @GET @Path("/api/v1/assemblies") List<HouseAssemblyDto> listAssemblies();
+    @GET @Path("/api/v1/assemblies") List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId);
     @POST @Path("/api/v1/assemblies") HouseAssemblyDto createAssembly(CreateHouseAssemblyRequest request);
 
     // Members & Discipleship
-    @GET @Path("/api/v1/members") List<MemberDto> listMembers();
+    @GET @Path("/api/v1/members") List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId);
     @POST @Path("/api/v1/members") MemberDto createMember(CreateMemberRequest request);
     @PUT @Path("/api/v1/members/{id}") MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest request);
     @DELETE @Path("/api/v1/members/{id}") void deleteMember(@PathParam("id") UUID id);
@@ -59,7 +59,7 @@ public interface ChurchCoreClient {
     @DELETE @Path("/api/v1/assignments/{id}") void deleteAssignment(@PathParam("id") UUID id);
 
     // Activities & Reports
-    @GET @Path("/api/v1/activities") List<ActivityDto> listActivities();
+    @GET @Path("/api/v1/activities") List<ActivityDto> listActivities(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId);
     @POST @Path("/api/v1/activities") ActivityDto createActivity(CreateActivityRequest request);
     @POST @Path("/api/v1/activities/{id}/report/submit") ActivityDto submitActivityReport(@PathParam("id") UUID id);
     @POST @Path("/api/v1/activities/{id}/report/validate") ActivityDto validateActivityReport(@PathParam("id") UUID id);

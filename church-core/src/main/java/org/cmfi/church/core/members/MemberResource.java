@@ -27,11 +27,17 @@ import java.util.UUID;
 public class MemberResource {
 
     @GET
-    public List<MemberDto> listMembers() {
-        return MemberEntity.<MemberEntity>listAll()
-                .stream()
-                .map(this::toDto)
-                .toList();
+    public List<MemberDto> listMembers(@jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
+        List<MemberEntity> list;
+        if (pastoralLeadershipId != null) {
+            List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity
+                    .<org.cmfi.church.core.organization.HouseAssemblyEntity>list("pastoralLeadershipId", pastoralLeadershipId)
+                    .stream().map(a -> a.id).toList();
+            list = assemblyIds.isEmpty() ? List.of() : MemberEntity.list("currentAssemblyId in ?1", assemblyIds);
+        } else {
+            list = MemberEntity.listAll();
+        }
+        return list.stream().map(this::toDto).toList();
     }
 
     @POST
