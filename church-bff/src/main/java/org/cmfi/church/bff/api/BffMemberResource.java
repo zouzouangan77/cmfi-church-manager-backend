@@ -27,7 +27,7 @@ public class BffMemberResource {
     @Inject
     JwtScopeHelper scopeHelper;
 
-    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY, MEMBER})
+    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY, MEMBER})
     public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
         if (scope.denied()) {

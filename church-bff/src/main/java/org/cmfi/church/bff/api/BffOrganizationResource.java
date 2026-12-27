@@ -88,7 +88,7 @@ public class BffOrganizationResource {
     public void deletePastoralLeadership(@PathParam("id") UUID id) { coreClient.deletePastoralLeadership(id); }
 
     // House assemblies
-    @GET @Path("/assemblies") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY})
+    @GET @Path("/assemblies") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY})
     public List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
         if (scope.denied()) {

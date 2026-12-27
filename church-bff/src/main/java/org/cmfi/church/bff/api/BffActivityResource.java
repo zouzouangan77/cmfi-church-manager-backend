@@ -26,7 +26,7 @@ public class BffActivityResource {
     @Inject
     JwtScopeHelper scopeHelper;
 
-    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY})
+    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER})
     public List<ActivityDto> listActivities(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
         if (scope.denied()) {
@@ -35,10 +35,10 @@ public class BffActivityResource {
         return coreClient.listActivities(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
     }
 
-    @POST @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY})
+    @POST @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, REPORTER})
     public ActivityDto createActivity(CreateActivityRequest req) { return coreClient.createActivity(req); }
 
-    @POST @Path("/{id}/report/submit") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY})
+    @POST @Path("/{id}/report/submit") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, REPORTER})
     public ActivityDto submitReport(@PathParam("id") UUID id) { return coreClient.submitActivityReport(id); }
 
     @POST @Path("/{id}/report/validate") @RolesAllowed(PASTOR)

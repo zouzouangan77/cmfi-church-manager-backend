@@ -22,7 +22,7 @@ public class DashboardResource {
 
     @GET
     @Path("/summary")
-    @jakarta.annotation.security.RolesAllowed({Roles.ADMIN, Roles.MISSIONARY, Roles.PASTOR, Roles.SECRETARY, Roles.ASSEMBLY, Roles.TREASURER, Roles.MINISTRY, Roles.EVENTS, Roles.MEMBER})
+    @jakarta.annotation.security.RolesAllowed({Roles.ADMIN, Roles.MISSIONARY, Roles.PASTOR, Roles.SECRETARY, Roles.ASSEMBLY, Roles.REPORTER, Roles.TREASURER, Roles.MINISTRY, Roles.EVENTS, Roles.MEMBER})
     public DashboardSummaryDto getSummary() {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
         int membersCount = scope.denied()

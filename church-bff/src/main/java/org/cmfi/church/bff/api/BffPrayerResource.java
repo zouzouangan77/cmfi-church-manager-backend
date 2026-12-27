@@ -15,7 +15,7 @@ import static org.cmfi.church.bff.api.Roles.*;
 @Path("/api/v1")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MEMBER})
+@RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MEMBER})
 public class BffPrayerResource {
 
     @Inject
@@ -32,13 +32,13 @@ public class BffPrayerResource {
         return coreClient.listPrayerRequests(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
     }
 
-    @POST @Path("/prayer-requests") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
+    @POST @Path("/prayer-requests") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, REPORTER, MEMBER})
     public Object createPrayerRequest(Object req) { return coreClient.createPrayerRequest(req); }
 
     @GET @Path("/prayer-requests/{id}/updates")
     public List<Object> listUpdates(@PathParam("id") UUID id) { return coreClient.listPrayerUpdates(id); }
 
-    @POST @Path("/prayer-requests/{id}/updates") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY})
+    @POST @Path("/prayer-requests/{id}/updates") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, REPORTER})
     public Object addUpdate(@PathParam("id") UUID id, Object req) { return coreClient.addPrayerUpdate(id, req); }
 
     @GET @Path("/testimonies")
@@ -48,7 +48,7 @@ public class BffPrayerResource {
         return coreClient.listTestimonies(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
     }
 
-    @POST @Path("/testimonies") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
+    @POST @Path("/testimonies") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, REPORTER, MEMBER})
     public Object createTestimony(Object req) { return coreClient.createTestimony(req); }
 
     @GET @Path("/thanksgivings")
@@ -58,7 +58,7 @@ public class BffPrayerResource {
         return coreClient.listThanksgivings(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
     }
 
-    @POST @Path("/thanksgivings") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
+    @POST @Path("/thanksgivings") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, REPORTER, MEMBER})
     public Object createThanksgiving(Object req) { return coreClient.createThanksgiving(req); }
 
     @GET @Path("/prayer-slots")
@@ -68,6 +68,6 @@ public class BffPrayerResource {
         return coreClient.listPrayerSlots(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
     }
 
-    @POST @Path("/prayer-slots") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
+    @POST @Path("/prayer-slots") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, REPORTER, MEMBER})
     public Object createPrayerSlot(Object req) { return coreClient.createPrayerSlot(req); }
 }

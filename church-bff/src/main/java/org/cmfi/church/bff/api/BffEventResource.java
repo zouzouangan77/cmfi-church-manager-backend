@@ -15,7 +15,7 @@ import static org.cmfi.church.bff.api.Roles.*;
 @Path("/api/v1/events")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY, EVENTS, MEMBER})
+@RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY, EVENTS, MEMBER})
 public class BffEventResource {
 
     @Inject

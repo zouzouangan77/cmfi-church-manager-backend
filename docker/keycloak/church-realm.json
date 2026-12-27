@@ -29,6 +29,9 @@
                                 },
                                 {
                                     "name":  "MEMBER"
+                                },
+                                {
+                                    "name":  "ASSEMBLY_REPORTER"
                                 }
                             ]
               },

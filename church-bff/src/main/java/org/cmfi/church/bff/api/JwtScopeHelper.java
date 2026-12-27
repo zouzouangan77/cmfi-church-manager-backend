@@ -66,11 +66,18 @@ public class JwtScopeHelper {
         if (identity.hasRole(Roles.MISSIONARY) && country != null) {
             return new Scope(false, requestedLeadershipId, null, country, null, null);
         }
-        if (leadership != null) {
+        boolean hasLocalityRole = identity.hasRole(Roles.PASTOR)
+                || identity.hasRole(Roles.SECRETARY)
+                || identity.hasRole(Roles.TREASURER)
+                || identity.hasRole(Roles.EVENTS);
+        if (hasLocalityRole && leadership != null) {
             return new Scope(false, leadership, null, null, null, null);
         }
         if (assembly != null) {
             return new Scope(false, null, assembly, null, null, null);
+        }
+        if (leadership != null) {
+            return new Scope(false, leadership, null, null, null, null);
         }
         if (ministry != null) {
             return new Scope(false, null, null, null, ministry, null);
