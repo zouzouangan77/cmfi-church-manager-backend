@@ -1,0 +1,50 @@
+package org.cmfi.church.bff.client;
+
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
+
+import java.util.List;
+import java.util.UUID;
+
+@RegisterRestClient(configKey = "church-identity")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public interface ChurchIdentityClient {
+
+    record UserAccessDto(
+            String id,
+            String username,
+            String email,
+            String firstName,
+            String lastName,
+            boolean enabled,
+            List<String> roles,
+            String pastoralLeadershipId,
+            String assemblyId,
+            String ministryId,
+            String countryId) {
+    }
+
+    record CreateUserAccessRequest(
+            String email,
+            String firstName,
+            String lastName,
+            String password,
+            boolean temporaryPassword,
+            List<String> roles,
+            String pastoralLeadershipId,
+            String assemblyId,
+            String ministryId,
+            String countryId) {
+    }
+
+    @GET @Path("/api/v1/users")
+    List<UserAccessDto> listUsers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId);
+
+    @POST @Path("/api/v1/users")
+    UserAccessDto createUser(CreateUserAccessRequest request);
+
+    @DELETE @Path("/api/v1/users/{id}")
+    void deleteUser(@PathParam("id") String id);
+}
