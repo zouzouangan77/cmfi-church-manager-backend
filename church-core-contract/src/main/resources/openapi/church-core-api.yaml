@@ -386,6 +386,9 @@ components:
         cityId:
           type: string
           format: uuid
+        pastoralLeadershipId:
+          type: string
+          format: uuid
         name:
           type: string
         neighborhood:
@@ -431,6 +434,9 @@ components:
       required: [cityId, name]
       properties:
         cityId:
+          type: string
+          format: uuid
+        pastoralLeadershipId:
           type: string
           format: uuid
         name:

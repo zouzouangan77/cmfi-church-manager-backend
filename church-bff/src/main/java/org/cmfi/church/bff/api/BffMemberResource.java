@@ -1,5 +1,6 @@
 package org.cmfi.church.bff.api;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -11,6 +12,8 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
 import java.util.UUID;
+
+import static org.cmfi.church.bff.api.Roles.*;
 
 @Path("/api/v1/members")
 @Produces(MediaType.APPLICATION_JSON)
@@ -24,13 +27,27 @@ public class BffMemberResource {
     @Inject
     JwtScopeHelper scopeHelper;
 
-    @GET public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) { return coreClient.listMembers(scopeHelper.resolvePastoralLeadershipId(pastoralLeadershipId)); }
-    @POST public MemberDto createMember(CreateMemberRequest req) { return coreClient.createMember(req); }
-    @PUT @Path("/{id}") public MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest req) { return coreClient.updateMember(id, req); }
-    @DELETE @Path("/{id}") public void deleteMember(@PathParam("id") UUID id) { coreClient.deleteMember(id); }
+    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY})
+    public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
+        if (scope.denied()) {
+            return List.of();
+        }
+        return coreClient.listMembers(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
+
+    @POST @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
+    public MemberDto createMember(CreateMemberRequest req) { return coreClient.createMember(req); }
+
+    @PUT @Path("/{id}") @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
+    public MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest req) { return coreClient.updateMember(id, req); }
+
+    @DELETE @Path("/{id}") @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
+    public void deleteMember(@PathParam("id") UUID id) { coreClient.deleteMember(id); }
 
     @POST
     @Path("/{memberId}/discipleship/handover")
+    @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
     public void handoverDisciple(@PathParam("memberId") UUID memberId, DiscipleshipHandoverRequest req) {
         coreClient.handoverDisciple(memberId, req);
     }

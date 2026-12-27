@@ -1,5 +1,6 @@
 package org.cmfi.church.bff.api;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -9,6 +10,8 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
 import java.util.UUID;
+
+import static org.cmfi.church.bff.api.Roles.*;
 
 @Path("/api/v1")
 @Produces(MediaType.APPLICATION_JSON)
@@ -22,24 +25,85 @@ public class BffOrganizationResource {
     @Inject
     JwtScopeHelper scopeHelper;
 
-    @GET @Path("/organizations") public List<OrganizationDto> listOrganizations() { return coreClient.listOrganizations(); }
-    @GET @Path("/organizations/{id}") public OrganizationDto getOrganization(@PathParam("id") UUID id) { return coreClient.getOrganization(id); }
-    @POST @Path("/organizations") public OrganizationDto createOrganization(CreateOrganizationRequest req) { return coreClient.createOrganization(req); }
-    @PUT @Path("/organizations/{id}") public OrganizationDto updateOrganization(@PathParam("id") UUID id, CreateOrganizationRequest req) { return coreClient.updateOrganization(id, req); }
-    @DELETE @Path("/organizations/{id}") public void deleteOrganization(@PathParam("id") UUID id) { coreClient.deleteOrganization(id); }
+    @Inject
+    io.quarkus.security.identity.SecurityIdentity identity;
 
-    @GET @Path("/cities") public List<CityDto> listCities() { return coreClient.listCities(); }
-    @GET @Path("/cities/{id}") public CityDto getCity(@PathParam("id") UUID id) { return coreClient.getCity(id); }
-    @POST @Path("/cities") public CityDto createCity(CreateCityRequest req) { return coreClient.createCity(req); }
-    @PUT @Path("/cities/{id}") public CityDto updateCity(@PathParam("id") UUID id, CreateCityRequest req) { return coreClient.updateCity(id, req); }
-    @DELETE @Path("/cities/{id}") public void deleteCity(@PathParam("id") UUID id) { coreClient.deleteCity(id); }
+    // Organizations: global administration
+    @GET @Path("/organizations") @RolesAllowed({ADMIN, MISSIONARY})
+    public List<OrganizationDto> listOrganizations() { return coreClient.listOrganizations(); }
 
-    @GET @Path("/pastoral-leaderships") public List<PastoralLeadershipDto> listPastoralLeaderships() { return coreClient.listPastoralLeaderships(); }
-    @GET @Path("/pastoral-leaderships/{id}") public PastoralLeadershipDto getPastoralLeadership(@PathParam("id") UUID id) { return coreClient.getPastoralLeadership(id); }
-    @POST @Path("/pastoral-leaderships") public PastoralLeadershipDto createPastoralLeadership(CreatePastoralLeadershipRequest req) { return coreClient.createPastoralLeadership(req); }
-    @PUT @Path("/pastoral-leaderships/{id}") public PastoralLeadershipDto updatePastoralLeadership(@PathParam("id") UUID id, CreatePastoralLeadershipRequest req) { return coreClient.updatePastoralLeadership(id, req); }
-    @DELETE @Path("/pastoral-leaderships/{id}") public void deletePastoralLeadership(@PathParam("id") UUID id) { coreClient.deletePastoralLeadership(id); }
+    @GET @Path("/organizations/{id}") @RolesAllowed({ADMIN, MISSIONARY})
+    public OrganizationDto getOrganization(@PathParam("id") UUID id) { return coreClient.getOrganization(id); }
 
-    @GET @Path("/assemblies") public List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) { return coreClient.listAssemblies(scopeHelper.resolvePastoralLeadershipId(pastoralLeadershipId)); }
-    @POST @Path("/assemblies") public HouseAssemblyDto createAssembly(CreateHouseAssemblyRequest req) { return coreClient.createAssembly(req); }
+    @POST @Path("/organizations") @RolesAllowed(ADMIN)
+    public OrganizationDto createOrganization(CreateOrganizationRequest req) { return coreClient.createOrganization(req); }
+
+    @PUT @Path("/organizations/{id}") @RolesAllowed(ADMIN)
+    public OrganizationDto updateOrganization(@PathParam("id") UUID id, CreateOrganizationRequest req) { return coreClient.updateOrganization(id, req); }
+
+    @DELETE @Path("/organizations/{id}") @RolesAllowed(ADMIN)
+    public void deleteOrganization(@PathParam("id") UUID id) { coreClient.deleteOrganization(id); }
+
+    // Cities: reference data needed by every form (assemblies, activities...), read open to authenticated users
+    @GET @Path("/cities") @RolesAllowed("**")
+    public List<CityDto> listCities() { return coreClient.listCities(); }
+
+    @GET @Path("/cities/{id}") @RolesAllowed("**")
+    public CityDto getCity(@PathParam("id") UUID id) { return coreClient.getCity(id); }
+
+    @POST @Path("/cities") @RolesAllowed(ADMIN)
+    public CityDto createCity(CreateCityRequest req) { return coreClient.createCity(req); }
+
+    @PUT @Path("/cities/{id}") @RolesAllowed(ADMIN)
+    public CityDto updateCity(@PathParam("id") UUID id, CreateCityRequest req) { return coreClient.updateCity(id, req); }
+
+    @DELETE @Path("/cities/{id}") @RolesAllowed(ADMIN)
+    public void deleteCity(@PathParam("id") UUID id) { coreClient.deleteCity(id); }
+
+    // Locality leaders
+    @GET @Path("/pastoral-leaderships") @RolesAllowed({ADMIN, MISSIONARY, PASTOR})
+    public List<PastoralLeadershipDto> listPastoralLeaderships() {
+        List<PastoralLeadershipDto> all = coreClient.listPastoralLeaderships();
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) {
+            return List.of();
+        }
+        // A locality leader only sees himself
+        if (scope.pastoralLeadershipId() != null) {
+            return all.stream().filter(l -> scope.pastoralLeadershipId().equals(l.getId())).toList();
+        }
+        return all;
+    }
+
+    @GET @Path("/pastoral-leaderships/{id}") @RolesAllowed({ADMIN, MISSIONARY, PASTOR})
+    public PastoralLeadershipDto getPastoralLeadership(@PathParam("id") UUID id) { return coreClient.getPastoralLeadership(id); }
+
+    @POST @Path("/pastoral-leaderships") @RolesAllowed({ADMIN, MISSIONARY})
+    public PastoralLeadershipDto createPastoralLeadership(CreatePastoralLeadershipRequest req) { return coreClient.createPastoralLeadership(req); }
+
+    @PUT @Path("/pastoral-leaderships/{id}") @RolesAllowed({ADMIN, MISSIONARY})
+    public PastoralLeadershipDto updatePastoralLeadership(@PathParam("id") UUID id, CreatePastoralLeadershipRequest req) { return coreClient.updatePastoralLeadership(id, req); }
+
+    @DELETE @Path("/pastoral-leaderships/{id}") @RolesAllowed({ADMIN, MISSIONARY})
+    public void deletePastoralLeadership(@PathParam("id") UUID id) { coreClient.deletePastoralLeadership(id); }
+
+    // House assemblies
+    @GET @Path("/assemblies") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY})
+    public List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
+        if (scope.denied()) {
+            return List.of();
+        }
+        return coreClient.listAssemblies(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
+
+    @POST @Path("/assemblies") @RolesAllowed({ADMIN, PASTOR})
+    public HouseAssemblyDto createAssembly(CreateHouseAssemblyRequest req) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        // A locality leader can only create assemblies within his own scope
+        if (scope.pastoralLeadershipId() != null && !identity.hasRole(ADMIN)) {
+            req.setPastoralLeadershipId(scope.pastoralLeadershipId());
+        }
+        return coreClient.createAssembly(req);
+    }
 }

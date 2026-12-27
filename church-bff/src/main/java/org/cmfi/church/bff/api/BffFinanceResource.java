@@ -1,5 +1,6 @@
 package org.cmfi.church.bff.api;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -8,6 +9,8 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
 import java.util.UUID;
+
+import static org.cmfi.church.bff.api.Roles.*;
 
 @Path("/api/v1/finance")
 @Produces(MediaType.APPLICATION_JSON)
@@ -18,10 +21,22 @@ public class BffFinanceResource {
     @RestClient
     ChurchFinanceClient financeClient;
 
-    @GET @Path("/categories") public List<Object> listCategories() { return financeClient.listCategories(); }
-    @GET @Path("/transactions") public List<Object> listTransactions() { return financeClient.listTransactions(); }
-    @POST @Path("/transactions") public Object createTransaction(Object req) { return financeClient.createTransaction(req); }
-    @DELETE @Path("/transactions/{id}") public void deleteTransaction(@PathParam("id") UUID id) { financeClient.deleteTransaction(id); }
-    @GET @Path("/budgets") public List<Object> listBudgets() { return financeClient.listBudgets(); }
-    @POST @Path("/budgets") public Object createBudget(Object req) { return financeClient.createBudget(req); }
+    // Categories are needed by the entry form (assembly leaders enter their offerings)
+    @GET @Path("/categories") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, ASSEMBLY, TREASURER})
+    public List<Object> listCategories() { return financeClient.listCategories(); }
+
+    @GET @Path("/transactions") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, TREASURER})
+    public List<Object> listTransactions() { return financeClient.listTransactions(); }
+
+    @POST @Path("/transactions") @RolesAllowed({PASTOR, ASSEMBLY, TREASURER})
+    public Object createTransaction(Object req) { return financeClient.createTransaction(req); }
+
+    @DELETE @Path("/transactions/{id}") @RolesAllowed(TREASURER)
+    public void deleteTransaction(@PathParam("id") UUID id) { financeClient.deleteTransaction(id); }
+
+    @GET @Path("/budgets") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, TREASURER})
+    public List<Object> listBudgets() { return financeClient.listBudgets(); }
+
+    @POST @Path("/budgets") @RolesAllowed(TREASURER)
+    public Object createBudget(Object req) { return financeClient.createBudget(req); }
 }

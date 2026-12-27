@@ -1,106 +1,211 @@
 {
-  "realm": "church-manager",
-  "enabled": true,
-  "roles": {
-    "realm": [
-      { "name": "ADMIN_GENERAL" },
-      { "name": "COUNTRY_MISSIONARY" },
-      { "name": "PASTORAL_COUPLE" },
-      { "name": "CITY_SECRETARY" },
-      { "name": "ASSEMBLY_LEADER" },
-      { "name": "TREASURER" },
-      { "name": "MINISTRY_LEADER" },
-      { "name": "EVENT_COORDINATOR" },
-      { "name": "MEMBER" }
-    ]
-  },
-  "clients": [
-    {
-      "clientId": "church-web",
-      "enabled": true,
-      "publicClient": true,
-      "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": true,
-      "redirectUris": ["http://localhost:4200/*"],
-      "webOrigins": ["http://localhost:4200"],
-      "protocolMappers": [
-        {
-          "name": "pastoral_leadership_id",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-usermodel-attribute-mapper",
-          "consentRequired": false,
-          "config": {
-            "userinfo.token.claim": "true",
-            "user.attribute": "pastoral_leadership_id",
-            "id.token.claim": "true",
-            "access.token.claim": "true",
-            "claim.name": "pastoral_leadership_id",
-            "jsonType.label": "String"
-          }
-        }
-      ]
-    },
-    {
-      "clientId": "church-bff",
-      "enabled": true,
-      "bearerOnly": true
-    }
-  ],
-  "users": [
-    {
-      "username": "pasteur@church.local",
-      "email": "pasteur@church.local",
-      "firstName": "David",
-      "lastName": "Moreau",
-      "enabled": true,
-      "emailVerified": true,
-      "credentials": [
-        {
-          "type": "password",
-          "value": "pasteur",
-          "temporary": false
-        }
-      ],
-      "realmRoles": ["PASTORAL_COUPLE"]
-    },
-    {
-      "username": "dirigeant1@church.local",
-      "email": "dirigeant1@church.local",
-      "firstName": "Jean",
-      "lastName": "Dupont",
-      "enabled": true,
-      "emailVerified": true,
-      "attributes": {
-        "pastoral_leadership_id": ["11111111-1111-1111-1111-111111111111"]
-      },
-      "credentials": [
-        {
-          "type": "password",
-          "value": "dirigeant1",
-          "temporary": false
-        }
-      ],
-      "realmRoles": ["PASTORAL_COUPLE"]
-    },
-    {
-      "username": "dirigeant2@church.local",
-      "email": "dirigeant2@church.local",
-      "firstName": "Paul",
-      "lastName": "Martin",
-      "enabled": true,
-      "emailVerified": true,
-      "attributes": {
-        "pastoral_leadership_id": ["22222222-2222-2222-2222-222222222222"]
-      },
-      "credentials": [
-        {
-          "type": "password",
-          "value": "dirigeant2",
-          "temporary": false
-        }
-      ],
-      "realmRoles": ["PASTORAL_COUPLE"]
-    }
-  ]
+    "realm":  "church-manager",
+    "enabled":  true,
+    "roles":  {
+                  "realm":  [
+                                {
+                                    "name":  "ADMIN_GENERAL"
+                                },
+                                {
+                                    "name":  "COUNTRY_MISSIONARY"
+                                },
+                                {
+                                    "name":  "PASTORAL_COUPLE"
+                                },
+                                {
+                                    "name":  "CITY_SECRETARY"
+                                },
+                                {
+                                    "name":  "ASSEMBLY_LEADER"
+                                },
+                                {
+                                    "name":  "TREASURER"
+                                },
+                                {
+                                    "name":  "MINISTRY_LEADER"
+                                },
+                                {
+                                    "name":  "EVENT_COORDINATOR"
+                                },
+                                {
+                                    "name":  "MEMBER"
+                                }
+                            ]
+              },
+    "clients":  [
+                    {
+                        "clientId":  "church-web",
+                        "enabled":  true,
+                        "publicClient":  true,
+                        "standardFlowEnabled":  true,
+                        "directAccessGrantsEnabled":  true,
+                        "redirectUris":  [
+                                             "http://localhost:4200/*"
+                                         ],
+                        "webOrigins":  [
+                                           "http://localhost:4200"
+                                       ],
+                        "protocolMappers":  [
+                                                {
+                                                    "name":  "pastoral_leadership_id",
+                                                    "protocol":  "openid-connect",
+                                                    "protocolMapper":  "oidc-usermodel-attribute-mapper",
+                                                    "consentRequired":  false,
+                                                    "config":  {
+                                                                   "userinfo.token.claim":  "true",
+                                                                   "user.attribute":  "pastoral_leadership_id",
+                                                                   "id.token.claim":  "true",
+                                                                   "access.token.claim":  "true",
+                                                                   "claim.name":  "pastoral_leadership_id",
+                                                                   "jsonType.label":  "String"
+                                                               }
+                                                },
+                                                {
+                                                    "name":  "country_id",
+                                                    "protocol":  "openid-connect",
+                                                    "protocolMapper":  "oidc-usermodel-attribute-mapper",
+                                                    "consentRequired":  false,
+                                                    "config":  {
+                                                                   "userinfo.token.claim":  "true",
+                                                                   "user.attribute":  "country_id",
+                                                                   "id.token.claim":  "true",
+                                                                   "access.token.claim":  "true",
+                                                                   "claim.name":  "country_id",
+                                                                   "jsonType.label":  "String"
+                                                               }
+                                                },
+                                                {
+                                                    "name":  "assembly_id",
+                                                    "protocol":  "openid-connect",
+                                                    "protocolMapper":  "oidc-usermodel-attribute-mapper",
+                                                    "consentRequired":  false,
+                                                    "config":  {
+                                                                   "userinfo.token.claim":  "true",
+                                                                   "user.attribute":  "assembly_id",
+                                                                   "id.token.claim":  "true",
+                                                                   "access.token.claim":  "true",
+                                                                   "claim.name":  "assembly_id",
+                                                                   "jsonType.label":  "String"
+                                                               }
+                                                },
+                                                {
+                                                    "name":  "ministry_id",
+                                                    "protocol":  "openid-connect",
+                                                    "protocolMapper":  "oidc-usermodel-attribute-mapper",
+                                                    "consentRequired":  false,
+                                                    "config":  {
+                                                                   "userinfo.token.claim":  "true",
+                                                                   "user.attribute":  "ministry_id",
+                                                                   "id.token.claim":  "true",
+                                                                   "access.token.claim":  "true",
+                                                                   "claim.name":  "ministry_id",
+                                                                   "jsonType.label":  "String"
+                                                               }
+                                                },
+                                                {
+                                                    "name":  "member_id",
+                                                    "protocol":  "openid-connect",
+                                                    "protocolMapper":  "oidc-usermodel-attribute-mapper",
+                                                    "consentRequired":  false,
+                                                    "config":  {
+                                                                   "userinfo.token.claim":  "true",
+                                                                   "user.attribute":  "member_id",
+                                                                   "id.token.claim":  "true",
+                                                                   "access.token.claim":  "true",
+                                                                   "claim.name":  "member_id",
+                                                                   "jsonType.label":  "String"
+                                                               }
+                                                }
+                                            ]
+                    },
+                    {
+                        "clientId":  "church-bff",
+                        "enabled":  true,
+                        "bearerOnly":  true
+                    }
+                ],
+    "users":  [
+                  {
+                      "username":  "pasteur@church.local",
+                      "email":  "pasteur@church.local",
+                      "firstName":  "David",
+                      "lastName":  "Moreau",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "pasteur",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "realmRoles":  [
+                                         "PASTORAL_COUPLE"
+                                     ]
+                  },
+                  {
+                      "username":  "dirigeant1@church.local",
+                      "email":  "dirigeant1@church.local",
+                      "firstName":  "Jean",
+                      "lastName":  "Dupont",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "attributes":  {
+                                         "pastoral_leadership_id":  [
+                                                                        "11111111-1111-1111-1111-111111111111"
+                                                                    ]
+                                     },
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "dirigeant1",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "realmRoles":  [
+                                         "PASTORAL_COUPLE"
+                                     ]
+                  },
+                  {
+                      "username":  "dirigeant2@church.local",
+                      "email":  "dirigeant2@church.local",
+                      "firstName":  "Paul",
+                      "lastName":  "Martin",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "attributes":  {
+                                         "pastoral_leadership_id":  [
+                                                                        "22222222-2222-2222-2222-222222222222"
+                                                                    ]
+                                     },
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "dirigeant2",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "realmRoles":  [
+                                         "PASTORAL_COUPLE"
+                                     ]
+                  },
+                  {
+                      "username":  "admin@church.local",
+                      "email":  "admin@church.local",
+                      "firstName":  "Admin",
+                      "lastName":  "General",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "admin",
+                                              "temporary":  false
+                                          }
+                                      ],
+                      "realmRoles":  [
+                                         "ADMIN_GENERAL"
+                                     ]
+                  }
+              ]
 }
-

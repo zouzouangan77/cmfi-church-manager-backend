@@ -21,10 +21,16 @@ import java.util.UUID;
 public class HouseAssemblyResource {
 
     @GET
-    public List<HouseAssemblyDto> listAssemblies(@jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
-        List<HouseAssemblyEntity> list = pastoralLeadershipId != null
-                ? HouseAssemblyEntity.list("pastoralLeadershipId", pastoralLeadershipId)
-                : HouseAssemblyEntity.listAll();
+    public List<HouseAssemblyDto> listAssemblies(@jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                 @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,
+                                                 @jakarta.ws.rs.QueryParam("country") String country) {
+        List<UUID> ids = HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        List<HouseAssemblyEntity> list;
+        if (ids == null) {
+            list = HouseAssemblyEntity.listAll();
+        } else {
+            list = ids.isEmpty() ? List.of() : HouseAssemblyEntity.list("id in ?1", ids);
+        }
         return list.stream().map(this::toDto).toList();
     }
 
@@ -34,6 +40,7 @@ public class HouseAssemblyResource {
         HouseAssemblyEntity entity = new HouseAssemblyEntity();
         entity.id = UUID.randomUUID();
         entity.cityId = request.getCityId();
+        entity.pastoralLeadershipId = request.getPastoralLeadershipId();
         entity.name = request.getName();
         entity.neighborhood = request.getNeighborhood();
         entity.meetingPlace = request.getMeetingPlace();
@@ -49,6 +56,7 @@ public class HouseAssemblyResource {
         HouseAssemblyDto dto = new HouseAssemblyDto();
         dto.setId(entity.id);
         dto.setCityId(entity.cityId);
+        dto.setPastoralLeadershipId(entity.pastoralLeadershipId);
         dto.setName(entity.name);
         dto.setNeighborhood(entity.neighborhood);
         dto.setMeetingPlace(entity.meetingPlace);

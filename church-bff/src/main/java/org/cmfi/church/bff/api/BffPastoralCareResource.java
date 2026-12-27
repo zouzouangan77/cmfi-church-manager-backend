@@ -1,5 +1,6 @@
 package org.cmfi.church.bff.api;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -8,6 +9,8 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
 import java.util.UUID;
+
+import static org.cmfi.church.bff.api.Roles.*;
 
 @Path("/api/v1")
 @Produces(MediaType.APPLICATION_JSON)
@@ -18,8 +21,17 @@ public class BffPastoralCareResource {
     @RestClient
     ChurchCoreClient coreClient;
 
-    @GET @Path("/absence-alerts") public List<Object> listAlerts(@QueryParam("memberId") UUID memberId) { return coreClient.listAbsenceAlerts(memberId); }
-    @POST @Path("/absence-alerts/{id}/resolve") public Object resolveAlert(@PathParam("id") UUID id) { return coreClient.resolveAbsenceAlert(id); }
-    @GET @Path("/pastoral-visits") public List<Object> listVisits(@QueryParam("memberId") UUID memberId) { return coreClient.listPastoralVisits(memberId); }
-    @POST @Path("/pastoral-visits") public Object createVisit(Object request) { return coreClient.createPastoralVisit(request); }
+    // Absence alerts: aggregated view for the missionary, follow-up by pastors and assembly leaders
+    @GET @Path("/absence-alerts") @RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY})
+    public List<Object> listAlerts(@QueryParam("memberId") UUID memberId) { return coreClient.listAbsenceAlerts(memberId); }
+
+    @POST @Path("/absence-alerts/{id}/resolve") @RolesAllowed({PASTOR, ASSEMBLY})
+    public Object resolveAlert(@PathParam("id") UUID id) { return coreClient.resolveAbsenceAlert(id); }
+
+    // Pastoral visits contain confidential notes: never exposed to ADMIN_GENERAL
+    @GET @Path("/pastoral-visits") @RolesAllowed({PASTOR, ASSEMBLY})
+    public List<Object> listVisits(@QueryParam("memberId") UUID memberId) { return coreClient.listPastoralVisits(memberId); }
+
+    @POST @Path("/pastoral-visits") @RolesAllowed({PASTOR, ASSEMBLY})
+    public Object createVisit(Object request) { return coreClient.createPastoralVisit(request); }
 }

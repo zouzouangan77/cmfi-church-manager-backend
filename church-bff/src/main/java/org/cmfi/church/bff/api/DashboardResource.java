@@ -17,10 +17,17 @@ public class DashboardResource {
     @RestClient
     ChurchCoreClient coreClient;
 
+    @Inject
+    JwtScopeHelper scopeHelper;
+
     @GET
     @Path("/summary")
+    @jakarta.annotation.security.RolesAllowed({Roles.ADMIN, Roles.MISSIONARY, Roles.PASTOR, Roles.SECRETARY, Roles.ASSEMBLY, Roles.TREASURER, Roles.MINISTRY, Roles.EVENTS, Roles.MEMBER})
     public DashboardSummaryDto getSummary() {
-        int membersCount = coreClient.listMembers(null).size();
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        int membersCount = scope.denied()
+                ? 0
+                : coreClient.listMembers(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country()).size();
         DashboardSummaryDto dto = new DashboardSummaryDto();
         dto.setActiveMembersCount(membersCount);
         dto.setPendingReportsCount(0);
