@@ -21,7 +21,10 @@ public class BffMemberResource {
     @RestClient
     ChurchCoreClient coreClient;
 
-    @GET public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) { return coreClient.listMembers(pastoralLeadershipId); }
+    @Inject
+    JwtScopeHelper scopeHelper;
+
+    @GET public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) { return coreClient.listMembers(scopeHelper.resolvePastoralLeadershipId(pastoralLeadershipId)); }
     @POST public MemberDto createMember(CreateMemberRequest req) { return coreClient.createMember(req); }
     @PUT @Path("/{id}") public MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest req) { return coreClient.updateMember(id, req); }
     @DELETE @Path("/{id}") public void deleteMember(@PathParam("id") UUID id) { coreClient.deleteMember(id); }

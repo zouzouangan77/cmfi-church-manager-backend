@@ -19,6 +19,9 @@ public class BffOrganizationResource {
     @RestClient
     ChurchCoreClient coreClient;
 
+    @Inject
+    JwtScopeHelper scopeHelper;
+
     @GET @Path("/organizations") public List<OrganizationDto> listOrganizations() { return coreClient.listOrganizations(); }
     @GET @Path("/organizations/{id}") public OrganizationDto getOrganization(@PathParam("id") UUID id) { return coreClient.getOrganization(id); }
     @POST @Path("/organizations") public OrganizationDto createOrganization(CreateOrganizationRequest req) { return coreClient.createOrganization(req); }
@@ -37,6 +40,6 @@ public class BffOrganizationResource {
     @PUT @Path("/pastoral-leaderships/{id}") public PastoralLeadershipDto updatePastoralLeadership(@PathParam("id") UUID id, CreatePastoralLeadershipRequest req) { return coreClient.updatePastoralLeadership(id, req); }
     @DELETE @Path("/pastoral-leaderships/{id}") public void deletePastoralLeadership(@PathParam("id") UUID id) { coreClient.deletePastoralLeadership(id); }
 
-    @GET @Path("/assemblies") public List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) { return coreClient.listAssemblies(pastoralLeadershipId); }
+    @GET @Path("/assemblies") public List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) { return coreClient.listAssemblies(scopeHelper.resolvePastoralLeadershipId(pastoralLeadershipId)); }
     @POST @Path("/assemblies") public HouseAssemblyDto createAssembly(CreateHouseAssemblyRequest req) { return coreClient.createAssembly(req); }
 }
