@@ -21,16 +21,27 @@ public class BffPastoralCareResource {
     @RestClient
     ChurchCoreClient coreClient;
 
+    @Inject
+    JwtScopeHelper scopeHelper;
+
     // Absence alerts: aggregated view for the missionary, follow-up by pastors and assembly leaders
     @GET @Path("/absence-alerts") @RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY})
-    public List<Object> listAlerts(@QueryParam("memberId") UUID memberId) { return coreClient.listAbsenceAlerts(memberId); }
+    public List<Object> listAlerts(@QueryParam("memberId") UUID memberId) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listAbsenceAlerts(memberId, scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/absence-alerts/{id}/resolve") @RolesAllowed({PASTOR, ASSEMBLY})
     public Object resolveAlert(@PathParam("id") UUID id) { return coreClient.resolveAbsenceAlert(id); }
 
     // Pastoral visits contain confidential notes: never exposed to ADMIN_GENERAL
     @GET @Path("/pastoral-visits") @RolesAllowed({PASTOR, ASSEMBLY})
-    public List<Object> listVisits(@QueryParam("memberId") UUID memberId) { return coreClient.listPastoralVisits(memberId); }
+    public List<Object> listVisits(@QueryParam("memberId") UUID memberId) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listPastoralVisits(memberId, scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/pastoral-visits") @RolesAllowed({PASTOR, ASSEMBLY})
     public Object createVisit(Object request) { return coreClient.createPastoralVisit(request); }

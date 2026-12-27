@@ -29,8 +29,25 @@ public class MemberResource {
     @GET
     public List<MemberDto> listMembers(@jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
                                        @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,
-                                       @jakarta.ws.rs.QueryParam("country") String country) {
+                                       @jakarta.ws.rs.QueryParam("country") String country,
+                                       @jakarta.ws.rs.QueryParam("ministryId") UUID ministryId,
+                                       @jakarta.ws.rs.QueryParam("memberId") UUID memberId) {
+        if (memberId != null) {
+            return MemberEntity.<MemberEntity>list("id", memberId).stream().map(this::toDto).toList();
+        }
         List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (ministryId != null) {
+            List<UUID> ministryMemberIds = org.cmfi.church.core.ministries.MemberAssignmentEntity
+                    .<org.cmfi.church.core.ministries.MemberAssignmentEntity>list("ministryId", ministryId)
+                    .stream().map(a -> a.memberId).distinct().toList();
+            if (ministryMemberIds.isEmpty()) {
+                return List.of();
+            }
+            List<MemberEntity> list = assemblyIds == null
+                    ? MemberEntity.list("id in ?1", ministryMemberIds)
+                    : (assemblyIds.isEmpty() ? List.of() : MemberEntity.list("id in ?1 and currentAssemblyId in ?2", ministryMemberIds, assemblyIds));
+            return list.stream().map(this::toDto).toList();
+        }
         List<MemberEntity> list;
         if (assemblyIds == null) {
             list = MemberEntity.listAll();

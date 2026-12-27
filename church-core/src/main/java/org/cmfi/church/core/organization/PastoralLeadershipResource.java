@@ -36,9 +36,11 @@ public class PastoralLeadershipResource {
         PastoralLeadershipEntity entity = new PastoralLeadershipEntity();
         entity.id = UUID.randomUUID();
         entity.cityId = request.getCityId();
-        entity.userId = request.getUserId();
-        entity.roleLabel = request.getRoleLabel();
-        entity.startDate = request.getStartDate();
+        entity.userId = request.getUserId() != null ? request.getUserId() : UUID.randomUUID();
+        entity.roleLabel = (request.getRoleLabel() != null && !request.getRoleLabel().isBlank())
+                ? request.getRoleLabel()
+                : "Dirigeant de localité";
+        entity.startDate = request.getStartDate() != null ? request.getStartDate() : java.time.LocalDate.now();
         entity.endDate = request.getEndDate();
         entity.persist();
         return Response.status(Response.Status.CREATED).entity(toDto(entity)).build();
@@ -53,9 +55,11 @@ public class PastoralLeadershipResource {
             throw new NotFoundException("Pastoral leadership not found");
         }
         entity.cityId = request.getCityId();
-        entity.userId = request.getUserId();
-        entity.roleLabel = request.getRoleLabel();
-        entity.startDate = request.getStartDate();
+        entity.userId = request.getUserId() != null ? request.getUserId() : UUID.randomUUID();
+        entity.roleLabel = (request.getRoleLabel() != null && !request.getRoleLabel().isBlank())
+                ? request.getRoleLabel()
+                : "Dirigeant de localité";
+        entity.startDate = request.getStartDate() != null ? request.getStartDate() : java.time.LocalDate.now();
         entity.endDate = request.getEndDate();
         return toDto(entity);
     }

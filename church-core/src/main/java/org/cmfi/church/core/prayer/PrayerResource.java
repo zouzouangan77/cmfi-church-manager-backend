@@ -18,8 +18,14 @@ public class PrayerResource {
 
     @GET
     @Path("/prayer-requests")
-    public List<PrayerRequestEntity> listPrayerRequests() {
-        return PrayerRequestEntity.listAll();
+    public List<PrayerRequestEntity> listPrayerRequests(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                        @QueryParam("assemblyId") UUID assemblyId,
+                                                        @QueryParam("country") String country) {
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return PrayerRequestEntity.listAll();
+        }
+        return assemblyIds.isEmpty() ? List.of() : PrayerRequestEntity.list("originAssemblyId in ?1", assemblyIds);
     }
 
     @POST
@@ -73,8 +79,14 @@ public class PrayerResource {
 
     @GET
     @Path("/testimonies")
-    public List<TestimonyEntity> listTestimonies() {
-        return TestimonyEntity.listAll();
+    public List<TestimonyEntity> listTestimonies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                 @QueryParam("assemblyId") UUID assemblyId,
+                                                 @QueryParam("country") String country) {
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return TestimonyEntity.listAll();
+        }
+        return assemblyIds.isEmpty() ? List.of() : TestimonyEntity.list("originAssemblyId in ?1", assemblyIds);
     }
 
     @POST
@@ -97,8 +109,14 @@ public class PrayerResource {
 
     @GET
     @Path("/thanksgivings")
-    public List<ThanksgivingRecordEntity> listThanksgivings() {
-        return ThanksgivingRecordEntity.listAll();
+    public List<ThanksgivingRecordEntity> listThanksgivings(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                             @QueryParam("assemblyId") UUID assemblyId,
+                                                             @QueryParam("country") String country) {
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return ThanksgivingRecordEntity.listAll();
+        }
+        return assemblyIds.isEmpty() ? List.of() : ThanksgivingRecordEntity.list("originAssemblyId in ?1", assemblyIds);
     }
 
     @POST
@@ -121,8 +139,20 @@ public class PrayerResource {
 
     @GET
     @Path("/prayer-slots")
-    public List<PrayerSlotLogEntity> listPrayerSlots() {
-        return PrayerSlotLogEntity.listAll();
+    public List<PrayerSlotLogEntity> listPrayerSlots(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                     @QueryParam("assemblyId") UUID assemblyId,
+                                                     @QueryParam("country") String country) {
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return PrayerSlotLogEntity.listAll();
+        }
+        if (assemblyIds.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> memberIds = org.cmfi.church.core.members.MemberEntity
+                .<org.cmfi.church.core.members.MemberEntity>list("currentAssemblyId in ?1", assemblyIds)
+                .stream().map(m -> m.id).toList();
+        return memberIds.isEmpty() ? List.of() : PrayerSlotLogEntity.list("memberId in ?1", memberIds);
     }
 
     @POST

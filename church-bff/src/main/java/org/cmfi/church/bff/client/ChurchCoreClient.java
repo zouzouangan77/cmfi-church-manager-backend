@@ -39,7 +39,7 @@ public interface ChurchCoreClient {
     @POST @Path("/api/v1/assemblies") HouseAssemblyDto createAssembly(CreateHouseAssemblyRequest request);
 
     // Members & Discipleship
-    @GET @Path("/api/v1/members") List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
+    @GET @Path("/api/v1/members") List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country, @QueryParam("ministryId") UUID ministryId, @QueryParam("memberId") UUID memberId);
     @POST @Path("/api/v1/members") MemberDto createMember(CreateMemberRequest request);
     @PUT @Path("/api/v1/members/{id}") MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest request);
     @DELETE @Path("/api/v1/members/{id}") void deleteMember(@PathParam("id") UUID id);
@@ -53,7 +53,7 @@ public interface ChurchCoreClient {
     @DELETE @Path("/api/v1/ministries/{id}") void deleteMinistry(@PathParam("id") UUID id);
 
     // Assignments
-    @GET @Path("/api/v1/assignments") List<MemberAssignmentDto> listAssignments();
+    @GET @Path("/api/v1/assignments") List<MemberAssignmentDto> listAssignments(@QueryParam("ministryId") UUID ministryId);
     @POST @Path("/api/v1/assignments") MemberAssignmentDto createAssignment(CreateMemberAssignmentRequest request);
     @POST @Path("/api/v1/assignments/{id}/approve") MemberAssignmentDto approveAssignment(@PathParam("id") UUID id);
     @DELETE @Path("/api/v1/assignments/{id}") void deleteAssignment(@PathParam("id") UUID id);
@@ -65,21 +65,21 @@ public interface ChurchCoreClient {
     @POST @Path("/api/v1/activities/{id}/report/validate") ActivityDto validateActivityReport(@PathParam("id") UUID id);
 
     // Absence Alerts & Pastoral Visits
-    @GET @Path("/api/v1/absence-alerts") List<Object> listAbsenceAlerts(@QueryParam("memberId") UUID memberId);
+    @GET @Path("/api/v1/absence-alerts") List<Object> listAbsenceAlerts(@QueryParam("memberId") UUID memberId, @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/absence-alerts/{id}/resolve") Object resolveAbsenceAlert(@PathParam("id") UUID id);
-    @GET @Path("/api/v1/pastoral-visits") List<Object> listPastoralVisits(@QueryParam("memberId") UUID memberId);
+    @GET @Path("/api/v1/pastoral-visits") List<Object> listPastoralVisits(@QueryParam("memberId") UUID memberId, @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/pastoral-visits") Object createPastoralVisit(Object request);
 
     // Prayer, Testimonies & Thanksgivings
-    @GET @Path("/api/v1/prayer-requests") List<Object> listPrayerRequests();
+    @GET @Path("/api/v1/prayer-requests") List<Object> listPrayerRequests(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/prayer-requests") Object createPrayerRequest(Object request);
     @GET @Path("/api/v1/prayer-requests/{id}/updates") List<Object> listPrayerUpdates(@PathParam("id") UUID id);
     @POST @Path("/api/v1/prayer-requests/{id}/updates") Object addPrayerUpdate(@PathParam("id") UUID id, Object request);
-    @GET @Path("/api/v1/testimonies") List<Object> listTestimonies();
+    @GET @Path("/api/v1/testimonies") List<Object> listTestimonies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/testimonies") Object createTestimony(Object request);
-    @GET @Path("/api/v1/thanksgivings") List<Object> listThanksgivings();
+    @GET @Path("/api/v1/thanksgivings") List<Object> listThanksgivings(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/thanksgivings") Object createThanksgiving(Object request);
-    @GET @Path("/api/v1/prayer-slots") List<Object> listPrayerSlots();
+    @GET @Path("/api/v1/prayer-slots") List<Object> listPrayerSlots(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/prayer-slots") Object createPrayerSlot(Object request);
 
     // Events
@@ -89,9 +89,9 @@ public interface ChurchCoreClient {
     @POST @Path("/api/v1/events/{eventId}/teams") Object createEventTeam(@PathParam("eventId") UUID eventId, Object request);
 
     // Evangelism
-    @GET @Path("/api/v1/evangelism/actions") List<Object> listEvangelismActions();
+    @GET @Path("/api/v1/evangelism/actions") List<Object> listEvangelismActions(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/evangelism/actions") Object createEvangelismAction(Object request);
-    @GET @Path("/api/v1/evangelism/contacts") List<Object> listEvangelismContacts();
+    @GET @Path("/api/v1/evangelism/contacts") List<Object> listEvangelismContacts(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/evangelism/contacts") Object createEvangelismContact(Object request);
     @POST @Path("/api/v1/evangelism/contacts/{id}/status") Object updateEvangelismStatus(@PathParam("id") UUID id, Object body);
 }

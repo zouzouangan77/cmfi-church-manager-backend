@@ -17,8 +17,11 @@ import java.util.UUID;
 public class MemberAssignmentResource {
 
     @GET
-    public List<MemberAssignmentDto> listAssignments() {
-        return MemberAssignmentEntity.<MemberAssignmentEntity>listAll().stream().map(this::toDto).toList();
+    public List<MemberAssignmentDto> listAssignments(@QueryParam("ministryId") UUID ministryId) {
+        List<MemberAssignmentEntity> list = ministryId != null
+                ? MemberAssignmentEntity.list("ministryId", ministryId)
+                : MemberAssignmentEntity.listAll();
+        return list.stream().map(this::toDto).toList();
     }
 
     @POST

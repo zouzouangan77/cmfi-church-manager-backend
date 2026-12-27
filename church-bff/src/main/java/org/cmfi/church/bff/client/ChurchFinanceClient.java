@@ -13,9 +13,9 @@ import java.util.UUID;
 public interface ChurchFinanceClient {
 
     @GET @Path("/api/v1/finance/categories") List<Object> listCategories();
-    @GET @Path("/api/v1/finance/transactions") List<Object> listTransactions();
+    @GET @Path("/api/v1/finance/transactions") List<Object> listTransactions(@QueryParam("scopeId") UUID scopeId);
     @POST @Path("/api/v1/finance/transactions") Object createTransaction(Object request);
     @DELETE @Path("/api/v1/finance/transactions/{id}") void deleteTransaction(@PathParam("id") UUID id);
-    @GET @Path("/api/v1/finance/budgets") List<Object> listBudgets();
+    @GET @Path("/api/v1/finance/budgets") List<Object> listBudgets(@QueryParam("scopeId") UUID scopeId);
     @POST @Path("/api/v1/finance/budgets") Object createBudget(Object request);
 }

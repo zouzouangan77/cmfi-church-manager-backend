@@ -21,12 +21,20 @@ public class BffFinanceResource {
     @RestClient
     ChurchFinanceClient financeClient;
 
+    @Inject
+    JwtScopeHelper scopeHelper;
+
     // Categories are needed by the entry form (assembly leaders enter their offerings)
     @GET @Path("/categories") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, ASSEMBLY, TREASURER})
     public List<Object> listCategories() { return financeClient.listCategories(); }
 
     @GET @Path("/transactions") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, TREASURER})
-    public List<Object> listTransactions() { return financeClient.listTransactions(); }
+    public List<Object> listTransactions() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        UUID scopeId = scope.assemblyId() != null ? scope.assemblyId() : scope.pastoralLeadershipId();
+        return financeClient.listTransactions(scopeId);
+    }
 
     @POST @Path("/transactions") @RolesAllowed({PASTOR, ASSEMBLY, TREASURER})
     public Object createTransaction(Object req) { return financeClient.createTransaction(req); }
@@ -35,7 +43,12 @@ public class BffFinanceResource {
     public void deleteTransaction(@PathParam("id") UUID id) { financeClient.deleteTransaction(id); }
 
     @GET @Path("/budgets") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, TREASURER})
-    public List<Object> listBudgets() { return financeClient.listBudgets(); }
+    public List<Object> listBudgets() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        UUID scopeId = scope.assemblyId() != null ? scope.assemblyId() : scope.pastoralLeadershipId();
+        return financeClient.listBudgets(scopeId);
+    }
 
     @POST @Path("/budgets") @RolesAllowed(TREASURER)
     public Object createBudget(Object req) { return financeClient.createBudget(req); }

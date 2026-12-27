@@ -24,7 +24,10 @@ public class FinanceResource {
 
     @GET
     @Path("/transactions")
-    public List<FinancialTransactionEntity> listTransactions() {
+    public List<FinancialTransactionEntity> listTransactions(@QueryParam("scopeId") UUID scopeId) {
+        if (scopeId != null) {
+            return FinancialTransactionEntity.list("scopeId", scopeId);
+        }
         return FinancialTransactionEntity.listAll();
     }
 
@@ -59,7 +62,10 @@ public class FinanceResource {
 
     @GET
     @Path("/budgets")
-    public List<BudgetEntity> listBudgets() {
+    public List<BudgetEntity> listBudgets(@QueryParam("scopeId") UUID scopeId) {
+        if (scopeId != null) {
+            return BudgetEntity.list("scopeId", scopeId);
+        }
         return BudgetEntity.listAll();
     }
 

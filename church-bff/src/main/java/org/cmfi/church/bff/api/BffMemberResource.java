@@ -27,13 +27,13 @@ public class BffMemberResource {
     @Inject
     JwtScopeHelper scopeHelper;
 
-    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY})
+    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY, MEMBER})
     public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
         if (scope.denied()) {
             return List.of();
         }
-        return coreClient.listMembers(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+        return coreClient.listMembers(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country(), scope.ministryId(), scope.memberId());
     }
 
     @POST @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})

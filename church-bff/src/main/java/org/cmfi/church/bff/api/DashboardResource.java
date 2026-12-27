@@ -27,7 +27,7 @@ public class DashboardResource {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
         int membersCount = scope.denied()
                 ? 0
-                : coreClient.listMembers(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country()).size();
+                : coreClient.listMembers(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country(), scope.ministryId(), scope.memberId()).size();
         DashboardSummaryDto dto = new DashboardSummaryDto();
         dto.setActiveMembersCount(membersCount);
         dto.setPendingReportsCount(0);

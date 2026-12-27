@@ -16,8 +16,14 @@ public class EvangelismResource {
 
     @GET
     @Path("/actions")
-    public List<EvangelismActionEntity> listActions() {
-        return EvangelismActionEntity.listAll();
+    public List<EvangelismActionEntity> listActions(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                    @QueryParam("assemblyId") UUID assemblyId,
+                                                    @QueryParam("country") String country) {
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return EvangelismActionEntity.listAll();
+        }
+        return assemblyIds.isEmpty() ? List.of() : EvangelismActionEntity.list("organizingAssemblyId in ?1", assemblyIds);
     }
 
     @POST
@@ -40,8 +46,19 @@ public class EvangelismResource {
 
     @GET
     @Path("/contacts")
-    public List<EvangelismContactEntity> listContacts() {
-        return EvangelismContactEntity.listAll();
+    public List<EvangelismContactEntity> listContacts(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                      @QueryParam("assemblyId") UUID assemblyId,
+                                                      @QueryParam("country") String country) {
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return EvangelismContactEntity.listAll();
+        }
+        if (assemblyIds.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> actionIds = EvangelismActionEntity.<EvangelismActionEntity>list("organizingAssemblyId in ?1", assemblyIds)
+                .stream().map(a -> a.id).toList();
+        return actionIds.isEmpty() ? List.of() : EvangelismContactEntity.list("actionId in ?1", actionIds);
     }
 
     @POST

@@ -22,14 +22,25 @@ public class BffEvangelismResource {
     @RestClient
     ChurchCoreClient coreClient;
 
+    @Inject
+    JwtScopeHelper scopeHelper;
+
     @GET @Path("/actions")
-    public List<Object> listActions() { return coreClient.listEvangelismActions(); }
+    public List<Object> listActions() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listEvangelismActions(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/actions") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MINISTRY})
     public Object createAction(Object req) { return coreClient.createEvangelismAction(req); }
 
     @GET @Path("/contacts")
-    public List<Object> listContacts() { return coreClient.listEvangelismContacts(); }
+    public List<Object> listContacts() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listEvangelismContacts(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/contacts") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MINISTRY})
     public Object createContact(Object req) { return coreClient.createEvangelismContact(req); }

@@ -26,6 +26,9 @@ public class BffMinistryResource {
     @RestClient
     ChurchCoreClient coreClient;
 
+    @Inject
+    JwtScopeHelper scopeHelper;
+
     @GET @Path("/ministries")
     public List<MinistryDto> listMinistries() { return coreClient.listMinistries(); }
 
@@ -42,7 +45,13 @@ public class BffMinistryResource {
     public void deleteMinistry(@PathParam("id") UUID id) { coreClient.deleteMinistry(id); }
 
     @GET @Path("/assignments")
-    public List<MemberAssignmentDto> listAssignments() { return coreClient.listAssignments(); }
+    public List<MemberAssignmentDto> listAssignments() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) {
+            return List.of();
+        }
+        return coreClient.listAssignments(scope.ministryId());
+    }
 
     @POST @Path("/assignments") @RolesAllowed({PASTOR, SECRETARY, MINISTRY})
     public MemberAssignmentDto createAssignment(CreateMemberAssignmentRequest req) { return coreClient.createAssignment(req); }

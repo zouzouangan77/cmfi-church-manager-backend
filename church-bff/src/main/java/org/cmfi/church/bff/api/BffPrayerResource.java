@@ -22,8 +22,15 @@ public class BffPrayerResource {
     @RestClient
     ChurchCoreClient coreClient;
 
+    @Inject
+    JwtScopeHelper scopeHelper;
+
     @GET @Path("/prayer-requests")
-    public List<Object> listPrayerRequests() { return coreClient.listPrayerRequests(); }
+    public List<Object> listPrayerRequests() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listPrayerRequests(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/prayer-requests") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
     public Object createPrayerRequest(Object req) { return coreClient.createPrayerRequest(req); }
@@ -35,19 +42,31 @@ public class BffPrayerResource {
     public Object addUpdate(@PathParam("id") UUID id, Object req) { return coreClient.addPrayerUpdate(id, req); }
 
     @GET @Path("/testimonies")
-    public List<Object> listTestimonies() { return coreClient.listTestimonies(); }
+    public List<Object> listTestimonies() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listTestimonies(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/testimonies") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
     public Object createTestimony(Object req) { return coreClient.createTestimony(req); }
 
     @GET @Path("/thanksgivings")
-    public List<Object> listThanksgivings() { return coreClient.listThanksgivings(); }
+    public List<Object> listThanksgivings() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listThanksgivings(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/thanksgivings") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
     public Object createThanksgiving(Object req) { return coreClient.createThanksgiving(req); }
 
     @GET @Path("/prayer-slots")
-    public List<Object> listPrayerSlots() { return coreClient.listPrayerSlots(); }
+    public List<Object> listPrayerSlots() {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        if (scope.denied()) return List.of();
+        return coreClient.listPrayerSlots(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country());
+    }
 
     @POST @Path("/prayer-slots") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY, MEMBER})
     public Object createPrayerSlot(Object req) { return coreClient.createPrayerSlot(req); }

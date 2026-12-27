@@ -18,11 +18,24 @@ public class PastoralCareResource {
 
     @GET
     @Path("/absence-alerts")
-    public List<AbsenceAlertEntity> listAbsenceAlerts(@QueryParam("memberId") UUID memberId) {
+    public List<AbsenceAlertEntity> listAbsenceAlerts(@QueryParam("memberId") UUID memberId,
+                                                      @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                      @QueryParam("assemblyId") UUID assemblyId,
+                                                      @QueryParam("country") String country) {
         if (memberId != null) {
             return AbsenceAlertEntity.list("memberId", memberId);
         }
-        return AbsenceAlertEntity.listAll();
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return AbsenceAlertEntity.listAll();
+        }
+        if (assemblyIds.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> memberIds = org.cmfi.church.core.members.MemberEntity
+                .<org.cmfi.church.core.members.MemberEntity>list("currentAssemblyId in ?1", assemblyIds)
+                .stream().map(m -> m.id).toList();
+        return memberIds.isEmpty() ? List.of() : AbsenceAlertEntity.list("memberId in ?1", memberIds);
     }
 
     @POST
@@ -37,11 +50,24 @@ public class PastoralCareResource {
 
     @GET
     @Path("/pastoral-visits")
-    public List<PastoralVisitEntity> listVisits(@QueryParam("memberId") UUID memberId) {
+    public List<PastoralVisitEntity> listVisits(@QueryParam("memberId") UUID memberId,
+                                                @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+                                                @QueryParam("assemblyId") UUID assemblyId,
+                                                @QueryParam("country") String country) {
         if (memberId != null) {
             return PastoralVisitEntity.list("memberId", memberId);
         }
-        return PastoralVisitEntity.listAll();
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds == null) {
+            return PastoralVisitEntity.listAll();
+        }
+        if (assemblyIds.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> memberIds = org.cmfi.church.core.members.MemberEntity
+                .<org.cmfi.church.core.members.MemberEntity>list("currentAssemblyId in ?1", assemblyIds)
+                .stream().map(m -> m.id).toList();
+        return memberIds.isEmpty() ? List.of() : PastoralVisitEntity.list("memberId in ?1", memberIds);
     }
 
     @POST
