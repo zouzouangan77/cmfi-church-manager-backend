@@ -26,6 +26,66 @@ import java.util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class MemberResource {
 
+    public record MemberPageResult(List<MemberDto> items, long total, int page, int size) {
+    }
+
+    @GET
+    @Path("/search")
+    public MemberPageResult searchMembers(
+            @jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,
+            @jakarta.ws.rs.QueryParam("country") String country,
+            @jakarta.ws.rs.QueryParam("ministryId") UUID ministryId,
+            @jakarta.ws.rs.QueryParam("memberId") UUID memberId,
+            @jakarta.ws.rs.QueryParam("q") String q,
+            @jakarta.ws.rs.QueryParam("status") String status,
+            @jakarta.ws.rs.QueryParam("page") @jakarta.ws.rs.DefaultValue("0") int page,
+            @jakarta.ws.rs.QueryParam("size") @jakarta.ws.rs.DefaultValue("10") int size) {
+        int safeSize = Math.max(1, Math.min(size, 100));
+        int safePage = Math.max(0, page);
+
+        StringBuilder query = new StringBuilder("1 = 1");
+        java.util.Map<String, Object> params = new java.util.HashMap<>();
+
+        if (memberId != null) {
+            query.append(" and id = :memberId");
+            params.put("memberId", memberId);
+        }
+        List<UUID> assemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (assemblyIds != null) {
+            if (assemblyIds.isEmpty()) {
+                return new MemberPageResult(List.of(), 0, safePage, safeSize);
+            }
+            query.append(" and currentAssemblyId in :assemblyIds");
+            params.put("assemblyIds", assemblyIds);
+        }
+        if (ministryId != null) {
+            List<UUID> ministryMemberIds = org.cmfi.church.core.ministries.MemberAssignmentEntity
+                    .<org.cmfi.church.core.ministries.MemberAssignmentEntity>list("ministryId", ministryId)
+                    .stream().map(a -> a.memberId).distinct().toList();
+            if (ministryMemberIds.isEmpty()) {
+                return new MemberPageResult(List.of(), 0, safePage, safeSize);
+            }
+            query.append(" and id in :ministryMemberIds");
+            params.put("ministryMemberIds", ministryMemberIds);
+        }
+        if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
+            query.append(" and ecclesiasticalStatus = :status");
+            params.put("status", status.trim());
+        }
+        if (q != null && !q.isBlank()) {
+            query.append(" and (lower(firstName) like :q or lower(lastName) like :q)");
+            params.put("q", "%" + q.trim().toLowerCase() + "%");
+        }
+
+        io.quarkus.hibernate.orm.panache.PanacheQuery<MemberEntity> panacheQuery =
+                MemberEntity.find(query + " order by lastName asc, firstName asc", params);
+        long total = panacheQuery.count();
+        List<MemberDto> items = panacheQuery.page(io.quarkus.panache.common.Page.of(safePage, safeSize))
+                .list().stream().map(this::toDto).toList();
+        return new MemberPageResult(items, total, safePage, safeSize);
+    }
+
     @GET
     public List<MemberDto> listMembers(@jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
                                        @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,

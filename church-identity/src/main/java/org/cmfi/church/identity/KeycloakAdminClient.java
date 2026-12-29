@@ -36,6 +36,7 @@ public class KeycloakAdminClient {
     ObjectMapper objectMapper;
 
     private final HttpClient http = HttpClient.newHttpClient();
+    private volatile boolean userProfileConfigured = false;
 
     public record UserAccessDto(
             String id,
@@ -77,8 +78,36 @@ public class KeycloakAdminClient {
     public record ResetPasswordRequest(String password, boolean temporaryPassword) {
     }
 
+    public record PageResult<T>(List<T> items, long total, int page, int size) {
+    }
+
+    public PageResult<UserAccessDto> searchUsers(UUID pastoralLeadershipId, String query, String role, int page, int size) {
+        List<UserAccessDto> all = listUsers(pastoralLeadershipId);
+        String q = query != null ? query.trim().toLowerCase() : "";
+        String r = role != null ? role.trim() : "";
+        List<UserAccessDto> filtered = all.stream()
+                .filter(u -> r.isEmpty() || (u.roles() != null && u.roles().contains(r)))
+                .filter(u -> q.isEmpty()
+                        || contains(u.firstName(), q)
+                        || contains(u.lastName(), q)
+                        || contains(u.email(), q)
+                        || contains(u.username(), q)
+                        || contains(u.countryId(), q))
+                .toList();
+        int safeSize = Math.max(1, Math.min(size, 100));
+        int safePage = Math.max(0, page);
+        int from = Math.min(safePage * safeSize, filtered.size());
+        int to = Math.min(from + safeSize, filtered.size());
+        return new PageResult<>(filtered.subList(from, to), filtered.size(), safePage, safeSize);
+    }
+
+    private static boolean contains(String value, String q) {
+        return value != null && value.toLowerCase().contains(q);
+    }
+
     public List<UserAccessDto> listUsers(UUID pastoralLeadershipId) {
         String token = fetchAdminToken();
+        ensureUnmanagedAttributesEnabled(token);
         List<Map<String, Object>> rawUsers = getJson(
                 keycloakUrl + "/admin/realms/" + realm + "/users?max=200",
                 token,
@@ -113,6 +142,7 @@ public class KeycloakAdminClient {
             throw new BadRequestException("Email et mot de passe requis");
         }
         String token = fetchAdminToken();
+        ensureUnmanagedAttributesEnabled(token);
 
         Map<String, List<String>> attributes = new LinkedHashMap<>();
         putAttrIfPresent(attributes, "pastoral_leadership_id", req.pastoralLeadershipId());
@@ -180,6 +210,7 @@ public class KeycloakAdminClient {
 
     public void deleteUser(String userId) {
         String token = fetchAdminToken();
+        ensureUnmanagedAttributesEnabled(token);
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(keycloakUrl + "/admin/realms/" + realm + "/users/" + userId))
@@ -198,6 +229,7 @@ public class KeycloakAdminClient {
 
     public UserAccessDto updateUser(String userId, UpdateUserAccessRequest req) {
         String token = fetchAdminToken();
+        ensureUnmanagedAttributesEnabled(token);
         Map<String, Object> existing = getJson(
                 keycloakUrl + "/admin/realms/" + realm + "/users/" + userId,
                 token,
@@ -267,10 +299,28 @@ public class KeycloakAdminClient {
             throw new BadRequestException("Mot de passe requis");
         }
         String token = fetchAdminToken();
+        ensureUnmanagedAttributesEnabled(token);
         putJson(
                 keycloakUrl + "/admin/realms/" + realm + "/users/" + userId + "/reset-password",
                 Map.of("type", "password", "value", req.password(), "temporary", req.temporaryPassword()),
                 token);
+    }
+
+    private synchronized void ensureUnmanagedAttributesEnabled(String token) {
+        if (userProfileConfigured) {
+            return;
+        }
+        try {
+            String url = keycloakUrl + "/admin/realms/" + realm + "/users/profile";
+            Map<String, Object> profile = getJson(url, token, new TypeReference<>() {});
+            if (!"ENABLED".equals(profile.get("unmanagedAttributePolicy"))) {
+                profile.put("unmanagedAttributePolicy", "ENABLED");
+                putJson(url, profile, token);
+            }
+            userProfileConfigured = true;
+        } catch (Exception ignored) {
+            // Best-effort: older Keycloak versions do not use User Profile API
+        }
     }
 
     private List<String> fetchUserRealmRoles(String userId, String token) {

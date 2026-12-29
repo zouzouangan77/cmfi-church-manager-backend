@@ -28,6 +28,12 @@ public interface ChurchCoreClient {
     @DELETE @Path("/api/v1/cities/{id}") void deleteCity(@PathParam("id") UUID id);
 
     // Pastoral Leaderships
+    record PastoralLeadershipPageResult(List<PastoralLeadershipDto> items, long total, int page, int size) {
+    }
+
+    @GET @Path("/api/v1/pastoral-leaderships/search")
+    PastoralLeadershipPageResult searchPastoralLeaderships(@QueryParam("q") String q, @QueryParam("page") int page, @QueryParam("size") int size);
+
     @GET @Path("/api/v1/pastoral-leaderships") List<PastoralLeadershipDto> listPastoralLeaderships();
     @GET @Path("/api/v1/pastoral-leaderships/{id}") PastoralLeadershipDto getPastoralLeadership(@PathParam("id") UUID id);
     @POST @Path("/api/v1/pastoral-leaderships") PastoralLeadershipDto createPastoralLeadership(CreatePastoralLeadershipRequest request);
@@ -35,10 +41,37 @@ public interface ChurchCoreClient {
     @DELETE @Path("/api/v1/pastoral-leaderships/{id}") void deletePastoralLeadership(@PathParam("id") UUID id);
 
     // House Assemblies
+    record HouseAssemblyPageResult(List<HouseAssemblyDto> items, long total, int page, int size) {
+    }
+
+    @GET @Path("/api/v1/assemblies/search")
+    HouseAssemblyPageResult searchAssemblies(
+            @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @QueryParam("assemblyId") UUID assemblyId,
+            @QueryParam("country") String country,
+            @QueryParam("q") String q,
+            @QueryParam("page") int page,
+            @QueryParam("size") int size);
+
     @GET @Path("/api/v1/assemblies") List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country);
     @POST @Path("/api/v1/assemblies") HouseAssemblyDto createAssembly(CreateHouseAssemblyRequest request);
 
     // Members & Discipleship
+    record MemberPageResult(List<MemberDto> items, long total, int page, int size) {
+    }
+
+    @GET @Path("/api/v1/members/search")
+    MemberPageResult searchMembers(
+            @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @QueryParam("assemblyId") UUID assemblyId,
+            @QueryParam("country") String country,
+            @QueryParam("ministryId") UUID ministryId,
+            @QueryParam("memberId") UUID memberId,
+            @QueryParam("q") String q,
+            @QueryParam("status") String status,
+            @QueryParam("page") int page,
+            @QueryParam("size") int size);
+
     @GET @Path("/api/v1/members") List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId, @QueryParam("assemblyId") UUID assemblyId, @QueryParam("country") String country, @QueryParam("ministryId") UUID ministryId, @QueryParam("memberId") UUID memberId);
     @POST @Path("/api/v1/members") MemberDto createMember(CreateMemberRequest request);
     @PUT @Path("/api/v1/members/{id}") MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest request);

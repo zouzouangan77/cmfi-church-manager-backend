@@ -27,6 +27,34 @@ public class BffMemberResource {
     @Inject
     JwtScopeHelper scopeHelper;
 
+    @GET
+    @Path("/search")
+    @RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY, MEMBER})
+    public ChurchCoreClient.MemberPageResult searchMembers(
+            @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @QueryParam("assemblyId") UUID assemblyId,
+            @QueryParam("country") String country,
+            @QueryParam("q") String q,
+            @QueryParam("status") String status,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("10") int size) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
+        if (scope.denied()) {
+            return new ChurchCoreClient.MemberPageResult(List.of(), 0, page, size);
+        }
+        UUID effectiveAssembly = scope.assemblyId() != null ? scope.assemblyId() : assemblyId;
+        return coreClient.searchMembers(
+                scope.pastoralLeadershipId(),
+                effectiveAssembly,
+                scope.country(),
+                scope.ministryId(),
+                scope.memberId(),
+                q,
+                status,
+                page,
+                size);
+    }
+
     @GET @RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY, MEMBER})
     public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);

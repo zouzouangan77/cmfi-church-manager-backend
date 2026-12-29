@@ -20,6 +20,43 @@ import java.util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class HouseAssemblyResource {
 
+    public record HouseAssemblyPageResult(List<HouseAssemblyDto> items, long total, int page, int size) {
+    }
+
+    @GET
+    @Path("/search")
+    public HouseAssemblyPageResult searchAssemblies(
+            @jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,
+            @jakarta.ws.rs.QueryParam("country") String country,
+            @jakarta.ws.rs.QueryParam("q") String q,
+            @jakarta.ws.rs.QueryParam("page") @jakarta.ws.rs.DefaultValue("0") int page,
+            @jakarta.ws.rs.QueryParam("size") @jakarta.ws.rs.DefaultValue("10") int size) {
+        int safeSize = Math.max(1, Math.min(size, 100));
+        int safePage = Math.max(0, page);
+        StringBuilder query = new StringBuilder("1 = 1");
+        java.util.Map<String, Object> params = new java.util.HashMap<>();
+
+        List<UUID> ids = HouseAssemblyEntity.scopedIds(pastoralLeadershipId, assemblyId, country);
+        if (ids != null) {
+            if (ids.isEmpty()) {
+                return new HouseAssemblyPageResult(List.of(), 0, safePage, safeSize);
+            }
+            query.append(" and id in :ids");
+            params.put("ids", ids);
+        }
+        if (q != null && !q.isBlank()) {
+            query.append(" and (lower(name) like :q or lower(coalesce(neighborhood, '')) like :q)");
+            params.put("q", "%" + q.trim().toLowerCase() + "%");
+        }
+        io.quarkus.hibernate.orm.panache.PanacheQuery<HouseAssemblyEntity> pq =
+                HouseAssemblyEntity.find(query + " order by name asc", params);
+        long total = pq.count();
+        List<HouseAssemblyDto> items = pq.page(io.quarkus.panache.common.Page.of(safePage, safeSize))
+                .list().stream().map(this::toDto).toList();
+        return new HouseAssemblyPageResult(items, total, safePage, safeSize);
+    }
+
     @GET
     public List<HouseAssemblyDto> listAssemblies(@jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
                                                  @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,

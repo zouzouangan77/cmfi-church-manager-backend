@@ -15,6 +15,31 @@ import java.util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class PastoralLeadershipResource {
 
+    public record PastoralLeadershipPageResult(List<PastoralLeadershipDto> items, long total, int page, int size) {
+    }
+
+    @GET
+    @Path("/search")
+    public PastoralLeadershipPageResult searchPastoralLeaderships(
+            @QueryParam("q") String q,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("10") int size) {
+        int safeSize = Math.max(1, Math.min(size, 100));
+        int safePage = Math.max(0, page);
+        StringBuilder query = new StringBuilder("1 = 1");
+        java.util.Map<String, Object> params = new java.util.HashMap<>();
+        if (q != null && !q.isBlank()) {
+            query.append(" and (lower(roleLabel) like :q or cityId in (select c.id from CityEntity c where lower(c.name) like :q or lower(c.country) like :q))");
+            params.put("q", "%" + q.trim().toLowerCase() + "%");
+        }
+        io.quarkus.hibernate.orm.panache.PanacheQuery<PastoralLeadershipEntity> pq =
+                PastoralLeadershipEntity.find(query + " order by startDate desc, roleLabel asc", params);
+        long total = pq.count();
+        List<PastoralLeadershipDto> items = pq.page(io.quarkus.panache.common.Page.of(safePage, safeSize))
+                .list().stream().map(this::toDto).toList();
+        return new PastoralLeadershipPageResult(items, total, safePage, safeSize);
+    }
+
     @GET
     public List<PastoralLeadershipDto> listPastoralLeaderships() {
         return PastoralLeadershipEntity.<PastoralLeadershipEntity>listAll().stream().map(this::toDto).toList();

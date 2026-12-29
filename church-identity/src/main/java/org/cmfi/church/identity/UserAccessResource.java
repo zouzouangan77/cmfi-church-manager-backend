@@ -21,6 +21,17 @@ public class UserAccessResource {
         return keycloak.listUsers(pastoralLeadershipId);
     }
 
+    @GET
+    @Path("/search")
+    public KeycloakAdminClient.PageResult<KeycloakAdminClient.UserAccessDto> searchUsers(
+            @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @QueryParam("q") String q,
+            @QueryParam("role") String role,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("10") int size) {
+        return keycloak.searchUsers(pastoralLeadershipId, q, role, page, size);
+    }
+
     @POST
     public Response createUser(KeycloakAdminClient.CreateUserAccessRequest request) {
         return Response.status(Response.Status.CREATED).entity(keycloak.createUser(request)).build();

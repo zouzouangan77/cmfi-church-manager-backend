@@ -54,8 +54,19 @@ public interface ChurchIdentityClient {
     record ResetPasswordRequest(String password, boolean temporaryPassword) {
     }
 
+    record PageResult<T>(List<T> items, long total, int page, int size) {
+    }
+
     @GET @Path("/api/v1/users")
     List<UserAccessDto> listUsers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId);
+
+    @GET @Path("/api/v1/users/search")
+    PageResult<UserAccessDto> searchUsers(
+            @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @QueryParam("q") String q,
+            @QueryParam("role") String role,
+            @QueryParam("page") int page,
+            @QueryParam("size") int size);
 
     @POST @Path("/api/v1/users")
     UserAccessDto createUser(CreateUserAccessRequest request);

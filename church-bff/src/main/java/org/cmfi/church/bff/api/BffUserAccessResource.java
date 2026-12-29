@@ -55,6 +55,21 @@ public class BffUserAccessResource {
         return identityClient.listUsers(scope.pastoralLeadershipId());
     }
 
+    @GET
+    @Path("/search")
+    public ChurchIdentityClient.PageResult<UserAccessDto> searchUsers(
+            @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @QueryParam("q") String q,
+            @QueryParam("role") String role,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("10") int size) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
+        if (scope.denied()) {
+            return new ChurchIdentityClient.PageResult<>(List.of(), 0, page, size);
+        }
+        return identityClient.searchUsers(scope.pastoralLeadershipId(), q, role, page, size);
+    }
+
     @POST
     public UserAccessDto createUser(CreateUserAccessRequest req) {
         EffectiveTargetScope target = validateAndScope(req.roles(), req.pastoralLeadershipId(), req.countryId());

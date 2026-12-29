@@ -61,6 +61,14 @@ public class BffOrganizationResource {
     public void deleteCity(@PathParam("id") UUID id) { coreClient.deleteCity(id); }
 
     // Locality leaders
+    @GET @Path("/pastoral-leaderships/search") @RolesAllowed({ADMIN, MISSIONARY, PASTOR})
+    public ChurchCoreClient.PastoralLeadershipPageResult searchPastoralLeaderships(
+            @QueryParam("q") String q,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("10") int size) {
+        return coreClient.searchPastoralLeaderships(q, page, size);
+    }
+
     @GET @Path("/pastoral-leaderships") @RolesAllowed({ADMIN, MISSIONARY, PASTOR})
     public List<PastoralLeadershipDto> listPastoralLeaderships() {
         List<PastoralLeadershipDto> all = coreClient.listPastoralLeaderships();
@@ -88,6 +96,19 @@ public class BffOrganizationResource {
     public void deletePastoralLeadership(@PathParam("id") UUID id) { coreClient.deletePastoralLeadership(id); }
 
     // House assemblies
+    @GET @Path("/assemblies/search") @RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY})
+    public ChurchCoreClient.HouseAssemblyPageResult searchAssemblies(
+            @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
+            @QueryParam("q") String q,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("10") int size) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
+        if (scope.denied()) {
+            return new ChurchCoreClient.HouseAssemblyPageResult(List.of(), 0, page, size);
+        }
+        return coreClient.searchAssemblies(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country(), q, page, size);
+    }
+
     @GET @Path("/assemblies") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY})
     public List<HouseAssemblyDto> listAssemblies(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
