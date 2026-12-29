@@ -21,6 +21,7 @@ public class PastoralLeadershipResource {
     @GET
     @Path("/search")
     public PastoralLeadershipPageResult searchPastoralLeaderships(
+            @QueryParam("country") String country,
             @QueryParam("q") String q,
             @QueryParam("page") @DefaultValue("0") int page,
             @QueryParam("size") @DefaultValue("10") int size) {
@@ -28,6 +29,10 @@ public class PastoralLeadershipResource {
         int safePage = Math.max(0, page);
         StringBuilder query = new StringBuilder("1 = 1");
         java.util.Map<String, Object> params = new java.util.HashMap<>();
+        if (country != null && !country.isBlank()) {
+            query.append(" and cityId in (select c.id from CityEntity c where lower(c.country) = lower(:country))");
+            params.put("country", country.trim());
+        }
         if (q != null && !q.isBlank()) {
             query.append(" and (lower(roleLabel) like :q or cityId in (select c.id from CityEntity c where lower(c.name) like :q or lower(c.country) like :q))");
             params.put("q", "%" + q.trim().toLowerCase() + "%");

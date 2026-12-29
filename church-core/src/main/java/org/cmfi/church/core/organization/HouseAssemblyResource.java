@@ -29,6 +29,8 @@ public class HouseAssemblyResource {
             @jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
             @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,
             @jakarta.ws.rs.QueryParam("country") String country,
+            @jakarta.ws.rs.QueryParam("cityId") UUID cityId,
+            @jakarta.ws.rs.QueryParam("status") String status,
             @jakarta.ws.rs.QueryParam("q") String q,
             @jakarta.ws.rs.QueryParam("page") @jakarta.ws.rs.DefaultValue("0") int page,
             @jakarta.ws.rs.QueryParam("size") @jakarta.ws.rs.DefaultValue("10") int size) {
@@ -44,6 +46,14 @@ public class HouseAssemblyResource {
             }
             query.append(" and id in :ids");
             params.put("ids", ids);
+        }
+        if (cityId != null) {
+            query.append(" and cityId = :cityId");
+            params.put("cityId", cityId);
+        }
+        if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
+            query.append(" and status = :status");
+            params.put("status", status.trim());
         }
         if (q != null && !q.isBlank()) {
             query.append(" and (lower(name) like :q or lower(coalesce(neighborhood, '')) like :q)");

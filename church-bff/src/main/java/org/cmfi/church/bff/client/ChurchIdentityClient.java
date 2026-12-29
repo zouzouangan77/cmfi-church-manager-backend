@@ -37,7 +37,8 @@ public interface ChurchIdentityClient {
             String assemblyId,
             String ministryId,
             String countryId,
-            String cityId) {
+            String cityId,
+            String organizationId) {
     }
 
     record UpdateUserAccessRequest(
@@ -48,7 +49,8 @@ public interface ChurchIdentityClient {
             String assemblyId,
             String ministryId,
             String countryId,
-            String cityId) {
+            String cityId,
+            String organizationId) {
     }
 
     record ResetPasswordRequest(String password, boolean temporaryPassword) {

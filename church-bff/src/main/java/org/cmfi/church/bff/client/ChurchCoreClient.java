@@ -32,7 +32,7 @@ public interface ChurchCoreClient {
     }
 
     @GET @Path("/api/v1/pastoral-leaderships/search")
-    PastoralLeadershipPageResult searchPastoralLeaderships(@QueryParam("q") String q, @QueryParam("page") int page, @QueryParam("size") int size);
+    PastoralLeadershipPageResult searchPastoralLeaderships(@QueryParam("country") String country, @QueryParam("q") String q, @QueryParam("page") int page, @QueryParam("size") int size);
 
     @GET @Path("/api/v1/pastoral-leaderships") List<PastoralLeadershipDto> listPastoralLeaderships();
     @GET @Path("/api/v1/pastoral-leaderships/{id}") PastoralLeadershipDto getPastoralLeadership(@PathParam("id") UUID id);
@@ -49,6 +49,8 @@ public interface ChurchCoreClient {
             @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
             @QueryParam("assemblyId") UUID assemblyId,
             @QueryParam("country") String country,
+            @QueryParam("cityId") UUID cityId,
+            @QueryParam("status") String status,
             @QueryParam("q") String q,
             @QueryParam("page") int page,
             @QueryParam("size") int size);
@@ -64,6 +66,7 @@ public interface ChurchCoreClient {
     MemberPageResult searchMembers(
             @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
             @QueryParam("assemblyId") UUID assemblyId,
+            @QueryParam("cityId") UUID cityId,
             @QueryParam("country") String country,
             @QueryParam("ministryId") UUID ministryId,
             @QueryParam("memberId") UUID memberId,

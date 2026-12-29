@@ -33,6 +33,7 @@ public class BffMemberResource {
     public ChurchCoreClient.MemberPageResult searchMembers(
             @QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
             @QueryParam("assemblyId") UUID assemblyId,
+            @QueryParam("cityId") UUID cityId,
             @QueryParam("country") String country,
             @QueryParam("q") String q,
             @QueryParam("status") String status,
@@ -46,6 +47,7 @@ public class BffMemberResource {
         return coreClient.searchMembers(
                 scope.pastoralLeadershipId(),
                 effectiveAssembly,
+                cityId,
                 scope.country(),
                 scope.ministryId(),
                 scope.memberId(),

@@ -19,6 +19,9 @@ public class OrganizationEntity extends PanacheEntityBase {
     @Column(nullable = false, length = 150)
     public String name;
 
+    @Column(length = 100)
+    public String country;
+
     @Column(name = "created_at", nullable = false)
     public OffsetDateTime createdAt = OffsetDateTime.now();
 }

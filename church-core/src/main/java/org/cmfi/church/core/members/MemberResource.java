@@ -34,6 +34,7 @@ public class MemberResource {
     public MemberPageResult searchMembers(
             @jakarta.ws.rs.QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId,
             @jakarta.ws.rs.QueryParam("assemblyId") UUID assemblyId,
+            @jakarta.ws.rs.QueryParam("cityId") UUID cityId,
             @jakarta.ws.rs.QueryParam("country") String country,
             @jakarta.ws.rs.QueryParam("ministryId") UUID ministryId,
             @jakarta.ws.rs.QueryParam("memberId") UUID memberId,
@@ -58,6 +59,16 @@ public class MemberResource {
             }
             query.append(" and currentAssemblyId in :assemblyIds");
             params.put("assemblyIds", assemblyIds);
+        }
+        if (cityId != null) {
+            List<UUID> cityAssemblyIds = org.cmfi.church.core.organization.HouseAssemblyEntity
+                    .<org.cmfi.church.core.organization.HouseAssemblyEntity>list("cityId", cityId)
+                    .stream().map(a -> a.id).toList();
+            if (cityAssemblyIds.isEmpty()) {
+                return new MemberPageResult(List.of(), 0, safePage, safeSize);
+            }
+            query.append(" and currentAssemblyId in :cityAssemblyIds");
+            params.put("cityAssemblyIds", cityAssemblyIds);
         }
         if (ministryId != null) {
             List<UUID> ministryMemberIds = org.cmfi.church.core.ministries.MemberAssignmentEntity
@@ -223,6 +234,8 @@ public class MemberResource {
         dto.setId(entity.id);
         dto.setFirstName(entity.firstName);
         dto.setLastName(entity.lastName);
+        dto.setPhone(entity.phone);
+        dto.setAddress(entity.address);
         dto.setCurrentAssemblyId(entity.currentAssemblyId);
         dto.setCurrentDisciplerId(entity.currentDisciplerId);
         dto.setEcclesiasticalStatus(entity.ecclesiasticalStatus);

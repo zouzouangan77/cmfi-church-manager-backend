@@ -36,6 +36,7 @@ public class OrganizationResource {
         OrganizationEntity entity = new OrganizationEntity();
         entity.id = UUID.randomUUID();
         entity.name = request.getName();
+        entity.country = request.getCountry();
         entity.persist();
         return Response.status(Response.Status.CREATED).entity(toDto(entity)).build();
     }
@@ -49,6 +50,7 @@ public class OrganizationResource {
             throw new NotFoundException("Organization not found");
         }
         entity.name = request.getName();
+        entity.country = request.getCountry();
         return toDto(entity);
     }
 
@@ -65,6 +67,7 @@ public class OrganizationResource {
         OrganizationDto dto = new OrganizationDto();
         dto.setId(entity.id);
         dto.setName(entity.name);
+        dto.setCountry(entity.country);
         return dto;
     }
 }

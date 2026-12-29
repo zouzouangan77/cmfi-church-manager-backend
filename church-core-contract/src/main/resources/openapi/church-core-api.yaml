@@ -302,11 +302,15 @@ components:
           format: uuid
         name:
           type: string
+        country:
+          type: string
     CreateOrganizationRequest:
       type: object
       required: [name]
       properties:
         name:
+          type: string
+        country:
           type: string
     CityDto:
       type: object
@@ -411,6 +415,10 @@ components:
         firstName:
           type: string
         lastName:
+          type: string
+        phone:
+          type: string
+        address:
           type: string
         currentAssemblyId:
           type: string
