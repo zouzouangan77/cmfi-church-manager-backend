@@ -5,11 +5,14 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import org.cmfi.church.bff.client.ChurchCoreClient;
 import org.cmfi.church.bff.client.ChurchIdentityClient;
 import org.cmfi.church.bff.client.ChurchIdentityClient.CreateUserAccessRequest;
 import org.cmfi.church.bff.client.ChurchIdentityClient.ResetPasswordRequest;
 import org.cmfi.church.bff.client.ChurchIdentityClient.UpdateUserAccessRequest;
 import org.cmfi.church.bff.client.ChurchIdentityClient.UserAccessDto;
+import org.cmfi.church.core.contract.model.CreatePastoralLeadershipRequest;
+import org.cmfi.church.core.contract.model.PastoralLeadershipDto;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
@@ -29,6 +32,10 @@ public class BffUserAccessResource {
     @Inject
     @RestClient
     ChurchIdentityClient identityClient;
+
+    @Inject
+    @RestClient
+    ChurchCoreClient coreClient;
 
     @Inject
     JwtScopeHelper scopeHelper;
@@ -51,6 +58,21 @@ public class BffUserAccessResource {
     @POST
     public UserAccessDto createUser(CreateUserAccessRequest req) {
         EffectiveTargetScope target = validateAndScope(req.roles(), req.pastoralLeadershipId(), req.countryId());
+        String leadershipId = target.pastoralLeadershipId();
+
+        // When creating a PASTORAL_COUPLE with a city and no existing leadershipId,
+        // automatically create the PastoralLeadership record in church-core and link it.
+        if (target.roles().contains(PASTOR)
+                && (leadershipId == null || leadershipId.isBlank())
+                && req.cityId() != null && !req.cityId().isBlank()) {
+            CreatePastoralLeadershipRequest plReq = new CreatePastoralLeadershipRequest();
+            plReq.setCityId(UUID.fromString(req.cityId()));
+            String fullName = ((req.firstName() != null ? req.firstName() : "") + " " + (req.lastName() != null ? req.lastName() : "")).trim();
+            plReq.setRoleLabel(fullName.isEmpty() ? req.email() : fullName);
+            PastoralLeadershipDto created = coreClient.createPastoralLeadership(plReq);
+            leadershipId = created.getId().toString();
+        }
+
         return identityClient.createUser(new CreateUserAccessRequest(
                 req.email(),
                 req.firstName(),
@@ -58,24 +80,46 @@ public class BffUserAccessResource {
                 req.password(),
                 req.temporaryPassword(),
                 target.roles(),
-                target.pastoralLeadershipId(),
+                leadershipId,
                 req.assemblyId(),
                 req.ministryId(),
-                target.countryId()));
+                target.countryId(),
+                req.cityId()));
     }
 
     @PUT
     @Path("/{id}")
     public UserAccessDto updateUser(@PathParam("id") String id, UpdateUserAccessRequest req) {
         EffectiveTargetScope target = validateAndScope(req.roles(), req.pastoralLeadershipId(), req.countryId());
+        String leadershipId = target.pastoralLeadershipId();
+
+        if (target.roles().contains(PASTOR) && req.cityId() != null && !req.cityId().isBlank()) {
+            UUID cityUuid = UUID.fromString(req.cityId());
+            String fullName = ((req.firstName() != null ? req.firstName() : "") + " " + (req.lastName() != null ? req.lastName() : "")).trim();
+            CreatePastoralLeadershipRequest plReq = new CreatePastoralLeadershipRequest();
+            plReq.setCityId(cityUuid);
+            plReq.setRoleLabel(fullName.isEmpty() ? id : fullName);
+
+            final String currentLeadershipId = leadershipId;
+            boolean exists = currentLeadershipId != null && !currentLeadershipId.isBlank()
+                    && coreClient.listPastoralLeaderships().stream()
+                            .anyMatch(l -> currentLeadershipId.equals(l.getId().toString()));
+            if (exists) {
+                coreClient.updatePastoralLeadership(UUID.fromString(currentLeadershipId), plReq);
+            } else {
+                leadershipId = coreClient.createPastoralLeadership(plReq).getId().toString();
+            }
+        }
+
         return identityClient.updateUser(id, new UpdateUserAccessRequest(
                 req.firstName(),
                 req.lastName(),
                 target.roles(),
-                target.pastoralLeadershipId(),
+                leadershipId,
                 req.assemblyId(),
                 req.ministryId(),
-                target.countryId()));
+                target.countryId(),
+                req.cityId()));
     }
 
     @POST
@@ -96,7 +140,13 @@ public class BffUserAccessResource {
         String leadershipId = requestedLeadershipId;
         String countryId = requestedCountryId;
 
-        if (!identity.hasRole(ADMIN)) {
+        if (identity.hasRole(ADMIN)) {
+            boolean allowedForAdmin = !requestedRoles.isEmpty()
+                    && requestedRoles.stream().allMatch(r -> ADMIN.equals(r) || MISSIONARY.equals(r) || PASTOR.equals(r));
+            if (!allowedForAdmin) {
+                throw new ForbiddenException("L'administrateur général ne crée que les missionnaires pays et les dirigeants de localité.");
+            }
+        } else {
             if (identity.hasRole(MISSIONARY)) {
                 if (requestedRoles.contains(ADMIN) || requestedRoles.contains(MISSIONARY)) {
                     throw new ForbiddenException("Un missionnaire ne peut pas attribuer ce rôle.");

@@ -27,7 +27,7 @@ public class BffMemberResource {
     @Inject
     JwtScopeHelper scopeHelper;
 
-    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY, MEMBER})
+    @GET @RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY, MEMBER})
     public List<MemberDto> listMembers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
         if (scope.denied()) {
@@ -36,18 +36,18 @@ public class BffMemberResource {
         return coreClient.listMembers(scope.pastoralLeadershipId(), scope.assemblyId(), scope.country(), scope.ministryId(), scope.memberId());
     }
 
-    @POST @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
+    @POST @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY})
     public MemberDto createMember(CreateMemberRequest req) { return coreClient.createMember(req); }
 
-    @PUT @Path("/{id}") @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
+    @PUT @Path("/{id}") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY})
     public MemberDto updateMember(@PathParam("id") UUID id, CreateMemberRequest req) { return coreClient.updateMember(id, req); }
 
-    @DELETE @Path("/{id}") @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
+    @DELETE @Path("/{id}") @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY})
     public void deleteMember(@PathParam("id") UUID id) { coreClient.deleteMember(id); }
 
     @POST
     @Path("/{memberId}/discipleship/handover")
-    @RolesAllowed({ADMIN, PASTOR, SECRETARY, ASSEMBLY})
+    @RolesAllowed({PASTOR, SECRETARY, ASSEMBLY})
     public void handoverDisciple(@PathParam("memberId") UUID memberId, DiscipleshipHandoverRequest req) {
         coreClient.handoverDisciple(memberId, req);
     }

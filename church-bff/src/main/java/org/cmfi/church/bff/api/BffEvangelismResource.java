@@ -15,7 +15,7 @@ import static org.cmfi.church.bff.api.Roles.*;
 @Path("/api/v1/evangelism")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY})
+@RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MINISTRY})
 public class BffEvangelismResource {
 
     @Inject

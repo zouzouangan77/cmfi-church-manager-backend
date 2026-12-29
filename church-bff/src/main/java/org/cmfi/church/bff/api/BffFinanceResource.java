@@ -25,10 +25,10 @@ public class BffFinanceResource {
     JwtScopeHelper scopeHelper;
 
     // Categories are needed by the entry form (assembly leaders enter their offerings)
-    @GET @Path("/categories") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, ASSEMBLY, TREASURER})
+    @GET @Path("/categories") @RolesAllowed({MISSIONARY, PASTOR, ASSEMBLY, TREASURER})
     public List<Object> listCategories() { return financeClient.listCategories(); }
 
-    @GET @Path("/transactions") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, TREASURER})
+    @GET @Path("/transactions") @RolesAllowed({MISSIONARY, PASTOR, TREASURER})
     public List<Object> listTransactions() {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
         if (scope.denied()) return List.of();
@@ -42,7 +42,7 @@ public class BffFinanceResource {
     @DELETE @Path("/transactions/{id}") @RolesAllowed(TREASURER)
     public void deleteTransaction(@PathParam("id") UUID id) { financeClient.deleteTransaction(id); }
 
-    @GET @Path("/budgets") @RolesAllowed({ADMIN, MISSIONARY, PASTOR, TREASURER})
+    @GET @Path("/budgets") @RolesAllowed({MISSIONARY, PASTOR, TREASURER})
     public List<Object> listBudgets() {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
         if (scope.denied()) return List.of();

@@ -20,7 +20,7 @@ public class BffReportingResource {
     @RestClient
     ChurchReportingClient reportingClient;
 
-    @GET @RolesAllowed({ADMIN, MISSIONARY, PASTOR, TREASURER})
+    @GET @RolesAllowed({MISSIONARY, PASTOR, TREASURER})
     public List<Object> listReports() { return reportingClient.listReports(); }
 
     @POST @RolesAllowed({PASTOR, TREASURER})

@@ -15,7 +15,7 @@ import static org.cmfi.church.bff.api.Roles.*;
 @Path("/api/v1")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@RolesAllowed({ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MEMBER})
+@RolesAllowed({MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, REPORTER, MEMBER})
 public class BffPrayerResource {
 
     @Inject
