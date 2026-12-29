@@ -7,6 +7,8 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.cmfi.church.bff.client.ChurchIdentityClient;
 import org.cmfi.church.bff.client.ChurchIdentityClient.CreateUserAccessRequest;
+import org.cmfi.church.bff.client.ChurchIdentityClient.ResetPasswordRequest;
+import org.cmfi.church.bff.client.ChurchIdentityClient.UpdateUserAccessRequest;
 import org.cmfi.church.bff.client.ChurchIdentityClient.UserAccessDto;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
@@ -34,6 +36,9 @@ public class BffUserAccessResource {
     @Inject
     SecurityIdentity identity;
 
+    private record EffectiveTargetScope(List<String> roles, String pastoralLeadershipId, String countryId) {
+    }
+
     @GET
     public List<UserAccessDto> listUsers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId) {
         JwtScopeHelper.Scope scope = scopeHelper.resolve(pastoralLeadershipId);
@@ -45,11 +50,51 @@ public class BffUserAccessResource {
 
     @POST
     public UserAccessDto createUser(CreateUserAccessRequest req) {
-        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
-        List<String> requestedRoles = req.roles() != null ? req.roles() : List.of();
+        EffectiveTargetScope target = validateAndScope(req.roles(), req.pastoralLeadershipId(), req.countryId());
+        return identityClient.createUser(new CreateUserAccessRequest(
+                req.email(),
+                req.firstName(),
+                req.lastName(),
+                req.password(),
+                req.temporaryPassword(),
+                target.roles(),
+                target.pastoralLeadershipId(),
+                req.assemblyId(),
+                req.ministryId(),
+                target.countryId()));
+    }
 
-        String leadershipId = req.pastoralLeadershipId();
-        String countryId = req.countryId();
+    @PUT
+    @Path("/{id}")
+    public UserAccessDto updateUser(@PathParam("id") String id, UpdateUserAccessRequest req) {
+        EffectiveTargetScope target = validateAndScope(req.roles(), req.pastoralLeadershipId(), req.countryId());
+        return identityClient.updateUser(id, new UpdateUserAccessRequest(
+                req.firstName(),
+                req.lastName(),
+                target.roles(),
+                target.pastoralLeadershipId(),
+                req.assemblyId(),
+                req.ministryId(),
+                target.countryId()));
+    }
+
+    @POST
+    @Path("/{id}/reset-password")
+    public void resetPassword(@PathParam("id") String id, ResetPasswordRequest req) {
+        identityClient.resetPassword(id, req);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public void deleteUser(@PathParam("id") String id) {
+        identityClient.deleteUser(id);
+    }
+
+    private EffectiveTargetScope validateAndScope(List<String> roles, String requestedLeadershipId, String requestedCountryId) {
+        JwtScopeHelper.Scope scope = scopeHelper.resolve(null);
+        List<String> requestedRoles = roles != null ? roles : List.of();
+        String leadershipId = requestedLeadershipId;
+        String countryId = requestedCountryId;
 
         if (!identity.hasRole(ADMIN)) {
             if (identity.hasRole(MISSIONARY)) {
@@ -58,34 +103,16 @@ public class BffUserAccessResource {
                 }
                 countryId = scope.country();
             } else {
-                // PASTORAL_COUPLE: can only create team accounts within their own locality leadership
                 if (scope.denied() || scope.pastoralLeadershipId() == null) {
                     throw new ForbiddenException("Périmètre dirigeant manquant.");
                 }
                 boolean hasForbiddenRole = requestedRoles.stream().anyMatch(LEADERSHIP_ROLES::contains);
                 if (hasForbiddenRole) {
-                    throw new ForbiddenException("Un dirigeant de localité ne peut créer que des comptes d'équipe.");
+                    throw new ForbiddenException("Un dirigeant de localité ne peut attribuer que des rôles d'équipe.");
                 }
                 leadershipId = scope.pastoralLeadershipId().toString();
             }
         }
-
-        return identityClient.createUser(new CreateUserAccessRequest(
-                req.email(),
-                req.firstName(),
-                req.lastName(),
-                req.password(),
-                req.temporaryPassword(),
-                requestedRoles,
-                leadershipId,
-                req.assemblyId(),
-                req.ministryId(),
-                countryId));
-    }
-
-    @DELETE
-    @Path("/{id}")
-    public void deleteUser(@PathParam("id") String id) {
-        identityClient.deleteUser(id);
+        return new EffectiveTargetScope(requestedRoles, leadershipId, countryId);
     }
 }

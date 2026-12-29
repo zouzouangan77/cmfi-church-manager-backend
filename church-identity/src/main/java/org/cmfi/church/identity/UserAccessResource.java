@@ -26,6 +26,18 @@ public class UserAccessResource {
         return Response.status(Response.Status.CREATED).entity(keycloak.createUser(request)).build();
     }
 
+    @PUT
+    @Path("/{id}")
+    public KeycloakAdminClient.UserAccessDto updateUser(@PathParam("id") String id, KeycloakAdminClient.UpdateUserAccessRequest request) {
+        return keycloak.updateUser(id, request);
+    }
+
+    @POST
+    @Path("/{id}/reset-password")
+    public void resetPassword(@PathParam("id") String id, KeycloakAdminClient.ResetPasswordRequest request) {
+        keycloak.resetPassword(id, request);
+    }
+
     @DELETE
     @Path("/{id}")
     public void deleteUser(@PathParam("id") String id) {

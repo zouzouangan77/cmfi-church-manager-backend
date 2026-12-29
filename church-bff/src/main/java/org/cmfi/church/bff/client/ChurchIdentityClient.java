@@ -39,11 +39,30 @@ public interface ChurchIdentityClient {
             String countryId) {
     }
 
+    record UpdateUserAccessRequest(
+            String firstName,
+            String lastName,
+            List<String> roles,
+            String pastoralLeadershipId,
+            String assemblyId,
+            String ministryId,
+            String countryId) {
+    }
+
+    record ResetPasswordRequest(String password, boolean temporaryPassword) {
+    }
+
     @GET @Path("/api/v1/users")
     List<UserAccessDto> listUsers(@QueryParam("pastoralLeadershipId") UUID pastoralLeadershipId);
 
     @POST @Path("/api/v1/users")
     UserAccessDto createUser(CreateUserAccessRequest request);
+
+    @PUT @Path("/api/v1/users/{id}")
+    UserAccessDto updateUser(@PathParam("id") String id, UpdateUserAccessRequest request);
+
+    @POST @Path("/api/v1/users/{id}/reset-password")
+    void resetPassword(@PathParam("id") String id, ResetPasswordRequest request);
 
     @DELETE @Path("/api/v1/users/{id}")
     void deleteUser(@PathParam("id") String id);

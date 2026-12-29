@@ -64,6 +64,19 @@ public class KeycloakAdminClient {
             String countryId) {
     }
 
+    public record UpdateUserAccessRequest(
+            String firstName,
+            String lastName,
+            List<String> roles,
+            String pastoralLeadershipId,
+            String assemblyId,
+            String ministryId,
+            String countryId) {
+    }
+
+    public record ResetPasswordRequest(String password, boolean temporaryPassword) {
+    }
+
     public List<UserAccessDto> listUsers(UUID pastoralLeadershipId) {
         String token = fetchAdminToken();
         List<Map<String, Object>> rawUsers = getJson(
@@ -183,6 +196,83 @@ public class KeycloakAdminClient {
         }
     }
 
+    public UserAccessDto updateUser(String userId, UpdateUserAccessRequest req) {
+        String token = fetchAdminToken();
+        Map<String, Object> existing = getJson(
+                keycloakUrl + "/admin/realms/" + realm + "/users/" + userId,
+                token,
+                new TypeReference<>() {});
+
+        Map<String, List<String>> attributes = new LinkedHashMap<>();
+        putAttrIfPresent(attributes, "pastoral_leadership_id", req.pastoralLeadershipId());
+        putAttrIfPresent(attributes, "assembly_id", req.assemblyId());
+        putAttrIfPresent(attributes, "ministry_id", req.ministryId());
+        putAttrIfPresent(attributes, "country_id", req.countryId());
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("firstName", req.firstName());
+        payload.put("lastName", req.lastName());
+        payload.put("email", existing.get("email"));
+        payload.put("username", existing.get("username"));
+        payload.put("enabled", existing.getOrDefault("enabled", true));
+        payload.put("attributes", attributes);
+        putJson(keycloakUrl + "/admin/realms/" + realm + "/users/" + userId, payload, token);
+
+        List<String> targetRoles = req.roles() != null ? req.roles() : List.of();
+        List<Map<String, Object>> currentRoles = getJson(
+                keycloakUrl + "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm",
+                token,
+                new TypeReference<>() {});
+        List<Map<String, Object>> toRemove = currentRoles.stream()
+                .filter(r -> {
+                    String name = (String) r.get("name");
+                    return name != null && !name.startsWith("default-roles-") && !targetRoles.contains(name);
+                })
+                .toList();
+        if (!toRemove.isEmpty()) {
+            deleteJson(keycloakUrl + "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm", toRemove, token);
+        }
+
+        Set<String> currentNames = currentRoles.stream().map(r -> (String) r.get("name")).collect(java.util.stream.Collectors.toSet());
+        List<String> missing = targetRoles.stream().filter(r -> !currentNames.contains(r)).toList();
+        if (!missing.isEmpty()) {
+            List<Map<String, Object>> allRoles = getJson(
+                    keycloakUrl + "/admin/realms/" + realm + "/roles",
+                    token,
+                    new TypeReference<>() {});
+            List<Map<String, Object>> toAdd = allRoles.stream()
+                    .filter(r -> missing.contains((String) r.get("name")))
+                    .toList();
+            if (!toAdd.isEmpty()) {
+                postJson(keycloakUrl + "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm", toAdd, token);
+            }
+        }
+
+        return new UserAccessDto(
+                userId,
+                (String) existing.get("username"),
+                (String) existing.get("email"),
+                req.firstName(),
+                req.lastName(),
+                Boolean.TRUE.equals(existing.get("enabled")),
+                targetRoles,
+                req.pastoralLeadershipId(),
+                req.assemblyId(),
+                req.ministryId(),
+                req.countryId());
+    }
+
+    public void resetPassword(String userId, ResetPasswordRequest req) {
+        if (req.password() == null || req.password().isBlank()) {
+            throw new BadRequestException("Mot de passe requis");
+        }
+        String token = fetchAdminToken();
+        putJson(
+                keycloakUrl + "/admin/realms/" + realm + "/users/" + userId + "/reset-password",
+                Map.of("type", "password", "value", req.password(), "temporary", req.temporaryPassword()),
+                token);
+    }
+
     private List<String> fetchUserRealmRoles(String userId, String token) {
         List<Map<String, Object>> roles = getJson(
                 keycloakUrl + "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm",
@@ -236,13 +326,25 @@ public class KeycloakAdminClient {
     }
 
     private void postJson(String url, Object body, String token) {
+        sendJson("POST", url, body, token);
+    }
+
+    private void putJson(String url, Object body, String token) {
+        sendJson("PUT", url, body, token);
+    }
+
+    private void deleteJson(String url, Object body, String token) {
+        sendJson("DELETE", url, body, token);
+    }
+
+    private void sendJson(String method, String url, Object body, String token) {
         try {
             String json = objectMapper.writeValueAsString(body);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("Authorization", "Bearer " + token)
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(json))
+                    .method(method, HttpRequest.BodyPublishers.ofString(json))
                     .build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 400) {
